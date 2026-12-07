@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 
-// Geçici ana sayfa: Supabase bağlantısını ve güvenlik kurallarını test eder.
+// Temporary home page: checks the Supabase connection and access rules.
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-6 py-16">
@@ -25,7 +25,7 @@ async function DatabaseStatus() {
   const [{ data: claims }, ...results] = await Promise.all([
     supabase.auth.getClaims(),
     ...TABLES.map(async (table) => {
-      // head:true yerine limit(0): hata olursa mesajı da gelsin
+      // limit(0) instead of head:true so errors come back with a message
       const { count, error, status } = await supabase
         .from(table)
         .select("*", { count: "exact" })
@@ -40,7 +40,7 @@ async function DatabaseStatus() {
   ]);
 
   const isVisitor = !claims?.claims;
-  // Ziyaretçinin özel notlara erişememesi bir hata değil, beklenen davranış
+  // Visitors being denied private_notes is expected, not an error
   const isExpected = (r: (typeof results)[number]) =>
     isVisitor && r.table === "private_notes" && r.code === "42501";
   const allOk = results.every((r) => !r.error || isExpected(r));

@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * watch-log design tokens ("mood journal" theme).
+ * Change a color here and the whole site follows.
+ * Used in Tailwind as bg-paper, text-ink, font-hand, etc.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-desk: #f3ede2; /* page background (the desk) */
+  --color-paper: #fbf7f0; /* notebook paper */
+  --color-card: #fffdf8; /* cards on the paper */
+  --color-line: #e6dccb; /* borders, ruled lines */
+  --color-dot: #e3d8c5; /* dot-grid pattern */
+  --color-ink: #3e3a4f; /* main text color (ink) */
+  --color-ink-soft: #625c6e; /* secondary text */
+  --color-rose-ink: #7a3346; /* accent */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-nunito);
+  --font-serif: var(--font-lora);
+  --font-hand: var(--font-caveat);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-desk);
+  color: var(--color-ink);
+}
+
+/* Dot-grid notebook paper */
+.paper-dots {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(var(--color-dot) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+/* Washi tape stuck on the paper */
+.washi {
+  position: absolute;
+  height: 22px;
+  opacity: 0.85;
+  pointer-events: none;
 }

@@ -1,8 +1,8 @@
 import { createBrowserClient } from "@supabase/ssr";
 
 /**
- * Tarayıcıda çalışan bileşenler ("use client") için Supabase istemcisi.
- * Oturum bilgisini çerezlerden kendisi okur.
+ * Supabase client for browser code ("use client" components).
+ * Reads the session from cookies on its own.
  */
 export function createClient() {
   return createBrowserClient(

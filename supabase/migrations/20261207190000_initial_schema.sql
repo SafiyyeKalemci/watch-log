@@ -1,38 +1,38 @@
 -- =====================================================================
--- watch-log : ilk şema (migration 001)
--- Supabase > SQL Editor > New query'ye yapıştırıp "Run" ile çalıştır.
--- Not: Veritabanında değerler İngilizce tutulur (watching, movie...),
---      Türkçe karşılıkları arayüzde gösterilir.
+-- watch-log: initial schema (migration 001)
+-- Run it in Supabase > SQL Editor > New query.
+-- Values are stored as English keys (watching, movie...);
+-- the UI shows their Turkish labels.
 -- =====================================================================
 
--- 1) YAPIMLAR: TMDB'den gelen film/dizi bilgilerinin önbelleği
+-- 1) TITLES: local cache of film/series data from TMDB
 create table public.titles (
   id             bigint generated always as identity primary key,
   tmdb_id        integer not null,
   type           text    not null check (type in ('movie', 'tv')),
   title          text    not null,
   original_title text,
-  poster_path    text,                          -- TMDB görsel yolu, ör. /abc123.jpg
+  poster_path    text,                          -- TMDB image path, e.g. /abc123.jpg
   genres         text[]  not null default '{}',
-  runtime        integer,                       -- dakika (dizide ortalama bölüm süresi)
+  runtime        integer,                       -- minutes (average episode length for series)
   year           integer,
   created_at     timestamptz not null default now(),
-  unique (tmdb_id, type)                        -- aynı yapım iki kez eklenmesin
+  unique (tmdb_id, type)                        -- never cache the same title twice
 );
 
--- 2) DİZİ TAKİBİ: her dizinin genel durumu ve genel puanı
+-- 2) SHOWS: overall status and rating of each series
 create table public.shows (
   user_id     uuid   not null default auth.uid() references auth.users (id) on delete cascade,
   title_id    bigint not null references public.titles (id) on delete cascade,
   status      text   not null default 'watching'
               check (status in ('watching', 'completed', 'dropped', 'on_hold')),
-  rating      smallint check (rating between 1 and 10),   -- 1-10 = yarım yıldızlı 5 yıldız
+  rating      smallint check (rating between 1 and 10),   -- 1-10 = five stars with halves
   started_at  date,
   finished_at date,
   primary key (user_id, title_id)
 );
 
--- 3) İZLEME KAYITLARI: projenin kalbi, her izleme bir satır
+-- 3) WATCH ENTRIES: the heart of the app, one row per viewing
 create table public.watch_entries (
   id          bigint generated always as identity primary key,
   user_id     uuid   not null default auth.uid() references auth.users (id) on delete cascade,
@@ -40,32 +40,32 @@ create table public.watch_entries (
   kind        text   not null check (kind in ('movie', 'episode')),
   season      smallint,
   episode     smallint,
-  watched_at  date,                              -- BOŞ = tarihi bilinmeyen geçmiş kaydı
+  watched_at  date,                              -- NULL = past viewing with an unknown date
   rating      smallint check (rating between 1 and 10),
-  note        text,                              -- herkese açık kısa not
+  note        text,                              -- short public note
   is_rewatch  boolean not null default false,
   at_cinema   boolean not null default false,
   cinema_name text,
   created_at  timestamptz not null default now(),
 
-  -- Film kaydında sezon/bölüm olmaz; bölüm kaydında sezon/bölüm zorunlu, puan yok
+  -- Movies have no season/episode; episodes require both and carry no rating
   constraint movie_or_episode check (
     (kind = 'movie'   and season is null     and episode is null)
     or
     (kind = 'episode' and season is not null and episode is not null and rating is null)
   ),
-  -- Sinema bilgisi sadece sinemada izlenen kayıtta olabilir
+  -- A cinema name only makes sense for a cinema viewing
   constraint cinema_name_only_at_cinema check (at_cinema or cinema_name is null)
 );
 
--- Isı haritası, aylık özet ve yapım sayfaları için hızlı sorgu
+-- Fast lookups for the heatmap, monthly summaries and title pages
 create index watch_entries_watched_at_idx on public.watch_entries (watched_at);
 create index watch_entries_title_id_idx   on public.watch_entries (title_id);
 
--- 4) ÖZEL NOTLAR: sadece giriş yapınca görünen notlar
--- Neden ayrı tablo? RLS satır bazında çalışır, sütun bazında değil.
--- private_note'u watch_entries içinde tutsaydık, herkese açık okuma
--- izni o sütunu da API üzerinden açığa çıkarırdı.
+-- 4) PRIVATE NOTES: only visible to the signed-in owner
+-- Why a separate table? RLS works per row, not per column. Keeping
+-- private_note inside watch_entries would expose it through the public
+-- read policy.
 create table public.private_notes (
   entry_id bigint primary key references public.watch_entries (id) on delete cascade,
   user_id  uuid   not null default auth.uid() references auth.users (id) on delete cascade,
@@ -73,15 +73,15 @@ create table public.private_notes (
 );
 
 -- =====================================================================
--- GÜVENLİK (Row Level Security)
--- Kural: herkes okuyabilir, sadece sahibi yazabilir. Özel notları sadece sahibi görür.
+-- SECURITY (Row Level Security)
+-- Rule: anyone can read, only the owner can write. Private notes are owner-only.
 -- =====================================================================
 alter table public.titles        enable row level security;
 alter table public.shows         enable row level security;
 alter table public.watch_entries enable row level security;
 alter table public.private_notes enable row level security;
 
--- titles: ortak önbellek
+-- titles: shared cache
 create policy "titles: herkes okur"
   on public.titles for select using (true);
 create policy "titles: giriş yapan ekler"
@@ -105,7 +105,7 @@ create policy "watch_entries: sahibi yönetir"
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
--- private_notes: herkese açık okuma YOK
+-- private_notes: NO public read
 create policy "private_notes: sadece sahibi"
   on public.private_notes for all to authenticated
   using ((select auth.uid()) = user_id)

@@ -1,24 +1,24 @@
 -- =====================================================================
--- watch-log : Data API izinleri (migration 002)
+-- watch-log: Data API grants (migration 002)
 --
--- Neden? Yeni Supabase projelerinde public şemadaki tablolar Data API'ye
--- otomatik açılmıyor. RLS kuralları "kim hangi satırı görür" sorusunu
--- cevaplar, ama rolün tabloya hiç erişim izni yoksa istek RLS'e bile
--- ulaşmadan "42501 permission denied" ile reddedilir.
+-- Why? New Supabase projects don't expose public tables to the Data API
+-- automatically. RLS answers "who sees which rows", but without a table
+-- grant the request is rejected with "42501 permission denied" before
+-- RLS is even evaluated.
 --
--- İki katmanlı güvenlik:
---   1) GRANT  -> hangi rol hangi tabloya ne yapabilir (kaba kapı)
---   2) RLS    -> o rol hangi satırlara dokunabilir (ince kural)
+-- Two layers of security:
+--   1) GRANT -> what each role may do to each table (the coarse gate)
+--   2) RLS   -> which rows that role may touch (the fine-grained rule)
 -- =====================================================================
 
--- Ziyaretçi (anon) ve giriş yapmış kullanıcı: herkese açık tabloları okuyabilir
+-- Visitors (anon) and the signed-in user can read the public tables
 grant select on public.titles, public.shows, public.watch_entries
   to anon, authenticated;
 
--- Giriş yapmış kullanıcı: yazabilir (hangi satırlara yazabileceğini RLS belirler)
+-- The signed-in user can write (RLS decides which rows)
 grant insert, update on public.titles to authenticated;
 grant insert, update, delete on public.shows, public.watch_entries
   to authenticated;
 
--- Özel notlar: ziyaretçiye HİÇ izin yok (RLS'ten önce kapıda reddedilir)
+-- Private notes: NO grant for visitors (rejected before RLS runs)
 grant select, insert, update, delete on public.private_notes to authenticated;
