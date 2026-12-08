@@ -6,6 +6,7 @@ import { saveTitle } from "@/lib/data/titles";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails, type TitleType } from "@/lib/tmdb";
+import { logError } from "@/lib/log";
 
 export type AddResult = { ok: boolean; message: string };
 
@@ -30,14 +31,14 @@ export async function addToWatchlist(type: TitleType, tmdbId: number): Promise<A
     titleId = await saveTitle(supabase, details);
     title = details.title;
   } catch (error) {
-    console.error(error);
+    logError("watchlist", error);
     return { ok: false, message: "Yapım kaydedilemedi, tekrar dene." };
   }
 
   const { error } = await supabase.from("watchlist").insert({ title_id: titleId });
   if (error?.code === "23505") return { ok: false, message: `${title} zaten listende.` };
   if (error) {
-    console.error(error);
+    logError("watchlist", error);
     return { ok: false, message: "Listeye eklenemedi." };
   }
 
@@ -53,7 +54,7 @@ export async function togglePriority(formData: FormData) {
     .from("watchlist")
     .update({ is_priority: formData.get("is_priority") !== "true" })
     .eq("id", id);
-  if (error) console.error(error);
+  if (error) logError("watchlist", error);
   updateTag(JOURNAL_TAG);
 }
 
@@ -65,7 +66,7 @@ export async function updateWatchNote(formData: FormData) {
     .from("watchlist")
     .update({ note: field.text(formData, "note", 280) })
     .eq("id", id);
-  if (error) console.error(error);
+  if (error) logError("watchlist", error);
   updateTag(JOURNAL_TAG);
 }
 
@@ -74,6 +75,6 @@ export async function removeFromWatchlist(formData: FormData) {
   const id = field.int(formData, "id");
   if (!supabase || !id) return;
   const { error } = await supabase.from("watchlist").delete().eq("id", id);
-  if (error) console.error(error);
+  if (error) logError("watchlist", error);
   updateTag(JOURNAL_TAG);
 }

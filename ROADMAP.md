@@ -21,8 +21,12 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Title page: details, my episodes colored by mood, my notes
 - [x] Archive: poster grid with filters (type, mood, year watched) and sorting, kept in the URL
 - [x] Moods page: seven mood cards; tap one to see what left that feeling (posters, notes, stats) on the same page
-- [ ] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
-- [ ] Posters with `next/image`; works well on phones
+- [x] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
+- [x] Hamburger menu on phones
+- [ ] About page: the story of the *seyir defteri*, the seven moods, how it's built
+- [ ] Monthly page: counts, dominant mood, mood distribution
+- [ ] Yearly wrap-up
+- [ ] Mobile pass over every page, once all pages exist
 
 ## Tests
 - [x] Unit tests (Vitest) for dates, form validation, next episode, heatmap and archive logic
@@ -35,15 +39,11 @@ Where watch-log is and where it is going. Checked items are done.
 - [ ] Keep-alive job so the free Supabase project never pauses
 - [ ] Screenshots in this README
 
-## Phase 4 · Summaries
-- [ ] Monthly page: counts, dominant mood, mood distribution
-- [ ] Yearly wrap-up
-
-## Phase 5 · History
+## Phase 4 · History
 - [ ] Mark whole seasons as watched without dates
 - [ ] Import from a Letterboxd CSV export
 
-## Phase 6 · AI
+## Phase 5 · AI
 - [ ] Written monthly summary generated from the month's stats
 - [ ] Mood suggestion from a note, measured against my own labels
 - [ ] "Left you feeling similar" recommendations (embeddings with pgvector)

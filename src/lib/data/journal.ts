@@ -5,6 +5,7 @@ import { todayIn } from "@/lib/dates";
 import { buildJournal, heatmapStart, type Journal, type JournalEntry } from "@/lib/journal-build";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getShows, type ShowSummary } from "./shows";
+import { logError } from "@/lib/log";
 
 export type { DayEntry, HeatDay, HeatWeek, Journal, JournalEntry, MoodCount } from "@/lib/journal-build";
 
@@ -37,7 +38,7 @@ export async function getJournal(): Promise<Journal> {
   try {
     watching = await getShows(supabase, "watching");
   } catch (err) {
-    console.error(err);
+    logError("journal", err);
   }
 
   return buildJournal((data ?? []) as unknown as JournalEntry[], today, watching);

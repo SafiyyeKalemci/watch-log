@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { SearchResult } from "@/lib/tmdb";
 import { Poster } from "./poster";
+import { logError } from "@/lib/log";
 
 /**
  * TMDB search box with debounced results. Used by the entry form and the
@@ -45,7 +46,7 @@ export function TitleSearch({
         // A newer keystroke cancelled this request: expected, not an error
         if (controller.signal.aborted) return;
         setError("Arama yapılamadı, tekrar dene.");
-        console.error(err);
+        logError("tmdb-search", err);
       } finally {
         if (!controller.signal.aborted) setSearching(false);
       }

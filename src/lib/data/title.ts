@@ -4,6 +4,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { MoodKey } from "@/lib/moods";
 import { getCredits, getTitleDetails, type Credits, type TitleDetails, type TitleType } from "@/lib/tmdb";
 import { JOURNAL_TAG } from "./journal";
+import { logError } from "@/lib/log";
 
 export type TitleEntry = {
   id: number;
@@ -72,7 +73,7 @@ export async function getTitlePage(id: number): Promise<TitlePageData | null> {
   try {
     [details, credits] = await Promise.all([getTitleDetails(type, title.tmdb_id), getCredits(type, title.tmdb_id)]);
   } catch (err) {
-    console.error(err);
+    logError("title-page", err);
   }
 
   return {

@@ -10,6 +10,7 @@ import { Ticket } from "@/components/ticket";
 import { getJournal, type Journal, type JournalEntry } from "@/lib/data/journal";
 import { longDate } from "@/lib/dates";
 import { getMood } from "@/lib/moods";
+import { logError } from "@/lib/log";
 
 export default function HomePage() {
   return (
@@ -29,7 +30,7 @@ async function JournalView() {
   try {
     journal = await getJournal();
   } catch (error) {
-    console.error(error);
+    logError("home", error);
     return <p className="font-hand text-2xl text-rose-ink">Defter şu an açılamadı, biraz sonra tekrar dene.</p>;
   }
 

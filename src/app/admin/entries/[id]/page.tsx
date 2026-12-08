@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails, type Season } from "@/lib/tmdb";
 import { EditEntryForm, type EditableEntry } from "./edit-form";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Kaydı düzenle · watch-log" };
 
@@ -49,7 +50,7 @@ async function EditEntry({ params }: { params: Promise<{ id: string }> }) {
     try {
       seasons = (await getTitleDetails("tv", entry.titles.tmdb_id)).seasons;
     } catch (error) {
-      console.error(error);
+      logError("entries", error);
     }
   }
 

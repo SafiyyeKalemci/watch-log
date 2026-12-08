@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails, nextEpisode, type TitleType } from "@/lib/tmdb";
+import { logError } from "@/lib/log";
 
 /**
  * GET /api/tmdb/title?type=tv&id=123 (owner only)
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
   try {
     details = await getTitleDetails(type as TitleType, tmdbId);
   } catch (error) {
-    console.error(error);
+    logError("tmdb-title", error);
     return Response.json({ error: "tmdb_unavailable" }, { status: 502 });
   }
 

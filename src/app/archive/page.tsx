@@ -8,6 +8,7 @@ import { applyFilters, archiveYears, hrefWith, isFiltered, readFilters } from "@
 import { getArchive, type ArchiveItem } from "@/lib/data/archive";
 import { getMood, MOODS } from "@/lib/moods";
 import { FilterSelect } from "./filter-select";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Arşiv · watch-log" };
 
@@ -28,7 +29,7 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
   try {
     all = await getArchive();
   } catch (error) {
-    console.error(error);
+    logError("archive", error);
     return <p className="font-hand text-2xl text-rose-ink">Arşiv şu an açılamadı, biraz sonra tekrar dene.</p>;
   }
 

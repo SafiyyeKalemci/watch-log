@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTitleDetails, nextEpisode, type Season } from "@/lib/tmdb";
+import { logError } from "@/lib/log";
 
 // Works with the signed-in client and the public (visitor) client alike
 type Supabase = SupabaseClient;
@@ -71,7 +72,7 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
       try {
         seasons = (await getTitleDetails("tv", s.titles.tmdb_id)).seasons;
       } catch (error) {
-        console.error(error);
+        logError("shows", error);
       }
       return {
         titleId: s.title_id,

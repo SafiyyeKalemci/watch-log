@@ -9,6 +9,7 @@ import { Ticket } from "@/components/ticket";
 import { getShows } from "@/lib/data/shows";
 import { shortDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Yönetim · watch-log" };
 
@@ -58,7 +59,7 @@ async function ContinueWatching() {
   try {
     shows = await getShows(supabase, "watching");
   } catch (error) {
-    console.error(error);
+    logError("admin", error);
     return null;
   }
   if (shows.length === 0) return null;
@@ -102,7 +103,7 @@ async function RecentEntries() {
     .limit(15);
 
   if (error) {
-    console.error(error);
+    logError("admin", error);
     return <p className="font-hand text-xl text-rose-ink">Kayıtlar yüklenemedi.</p>;
   }
 

@@ -6,6 +6,7 @@ import { JOURNAL_TAG } from "@/lib/data/journal";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails } from "@/lib/tmdb";
+import { logError } from "@/lib/log";
 
 export type EditState = { error: string | null };
 
@@ -57,7 +58,7 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
         return { error: "Sezon ya da bölüm numarası bu diziye uymuyor." };
       }
     } catch (error) {
-      console.error(error);
+      logError("entries", error);
       return { error: "TMDB'ye ulaşılamadı, biraz sonra tekrar dene." };
     }
     changes.season = season;
@@ -66,7 +67,7 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
 
   const { error } = await supabase.from("watch_entries").update(changes).eq("id", id);
   if (error) {
-    console.error(error);
+    logError("entries", error);
     return { error: "Kayıt güncellenemedi." };
   }
 
@@ -75,7 +76,7 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
   const { error: noteError } = privateNote
     ? await supabase.from("private_notes").upsert({ entry_id: id, note: privateNote }, { onConflict: "entry_id" })
     : await supabase.from("private_notes").delete().eq("entry_id", id);
-  if (noteError) console.error(noteError);
+  if (noteError) logError("entries", noteError);
 
   updateTag(JOURNAL_TAG);
   redirect("/admin");
@@ -90,7 +91,7 @@ export async function deleteEntry(formData: FormData) {
   if (id) {
     // The private note goes with it (ON DELETE CASCADE)
     const { error } = await supabase.from("watch_entries").delete().eq("id", id);
-    if (error) console.error(error);
+    if (error) logError("entries", error);
     updateTag(JOURNAL_TAG);
   }
   redirect("/admin");

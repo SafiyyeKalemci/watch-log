@@ -7,6 +7,7 @@ import { Stars } from "@/components/stars";
 import { getShows } from "@/lib/data/shows";
 import { SHOW_STATUSES } from "@/lib/show-status";
 import { createClient } from "@/lib/supabase/server";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Diziler · watch-log" };
 
@@ -31,7 +32,7 @@ async function ShowList() {
   try {
     shows = await getShows(supabase);
   } catch (error) {
-    console.error(error);
+    logError("shows", error);
     return <p className="font-hand text-xl text-rose-ink">Diziler yüklenemedi.</p>;
   }
   if (shows.length === 0) {

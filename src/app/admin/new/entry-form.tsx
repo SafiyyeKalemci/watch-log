@@ -9,6 +9,7 @@ import { TitleSearch } from "@/components/title-search";
 import { MOODS, type MoodKey } from "@/lib/moods";
 import type { SearchResult, TitleDetails } from "@/lib/tmdb";
 import { createEntry, type EntryFormState } from "./actions";
+import { logError } from "@/lib/log";
 
 type TitleInfo = {
   details: TitleDetails;
@@ -74,7 +75,7 @@ export function EntryForm() {
       })
       .catch((error) => {
         if (cancelled) return;
-        console.error(error);
+        logError("new-entry", error);
         setSearchError("Yapım bilgileri alınamadı, aramadan seçebilirsin.");
       })
       .finally(() => {
@@ -92,7 +93,7 @@ export function EntryForm() {
       applyTitle(await fetchTitle(result.type, result.tmdbId));
     } catch (error) {
       setSearchError("Yapım bilgileri alınamadı, tekrar dene.");
-      console.error(error);
+      logError("new-entry", error);
     } finally {
       setLoadingTitle(false);
     }

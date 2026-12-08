@@ -178,6 +178,166 @@ describe.skipIf(!url)("database security", () => {
     });
   });
 
+  describe("suggestions", () => {
+    const send = (message = "Perfect Days izlemelisin") =>
+      db.query("insert into suggestions (kind, message) values ('watch', $1)", [message]);
+
+    it("lets visitors send but never read, change or delete", async () => {
+      await as("anon", null, async () => {
+        await send();
+        expect(await errorCode("select * from suggestions")).toBe(PERMISSION_DENIED);
+      });
+      await as("anon", null, async () => {
+        expect(await errorCode("update suggestions set is_read = true")).toBe(PERMISSION_DENIED);
+      });
+      await as("anon", null, async () => {
+        expect(await errorCode("delete from suggestions")).toBe(PERMISSION_DENIED);
+      });
+    });
+
+    it("doesn't let visitors mark their own suggestion as read", async () => {
+      const code = await as("anon", null, () =>
+        errorCode("insert into suggestions (kind, message, is_read) values ('site', 'hello', true)"),
+      );
+      expect(code).toBe(PERMISSION_DENIED);
+    });
+
+    it("lets the owner read and mark them", async () => {
+      await as("authenticated", OWNER, async () => {
+        await send();
+        expect((await db.query("select message from suggestions")).rows).toEqual([
+          { message: "Perfect Days izlemelisin" },
+        ]);
+        expect((await db.query("update suggestions set is_read = true")).rowCount).toBe(1);
+      });
+    });
+
+    it("checks the message length", async () => {
+      expect(await as("anon", null, () => errorCode("insert into suggestions (kind, message) values ('site', 'hi')"))).toBe(
+        CHECK_VIOLATION,
+      );
+    });
+
+    it("stops after 20 suggestions in an hour", async () => {
+      await as("anon", null, async () => {
+        for (let i = 0; i < 20; i++) await send();
+        expect(await errorCode("insert into suggestions (kind, message) values ('watch', 'one more')")).toBe("P0001");
+      });
+    });
+  });
+
+  describe("activity log", () => {
+    /** Log messages written inside `fn`, which is rolled back afterwards */
+    async function logged(role: "anon" | "authenticated", user: string | null, fn: () => Promise<unknown>) {
+      return as(role, user, async () => {
+        // Peek at the log with owner rights, then go back to acting as `role`
+        await db.query("reset role");
+        const before = (await db.query("select coalesce(max(id), 0) as id from activity_log")).rows[0].id;
+        await db.query(`set local role ${role}`);
+        await fn();
+        await db.query("reset role");
+        const { rows } = await db.query("select kind, action, message from activity_log where id > $1 order by id", [
+          before,
+        ]);
+        return rows;
+      });
+    }
+
+    it("records new, edited and deleted entries with the title and mood", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        const { rows } = await db.query(
+          "insert into watch_entries (title_id, kind, mood) values ($1, 'movie', 'uncanny') returning id",
+          [titleId],
+        );
+        await db.query("update watch_entries set note = 'x' where id = $1", [rows[0].id]);
+        await db.query("delete from watch_entries where id = $1", [rows[0].id]);
+      });
+      expect(rows).toEqual([
+        { kind: "entry", action: "created", message: "Test Film eklendi (tuhaflık)" },
+        { kind: "entry", action: "updated", message: "Test Film kaydı düzenlendi" },
+        { kind: "entry", action: "deleted", message: "Test Film kaydı silindi" },
+      ]);
+    });
+
+    it("records watchlist additions and removals, but not priority stars", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        const other = (
+          await db.query("insert into titles (tmdb_id, type, title) values (99, 'movie', 'Parazit') returning id")
+        ).rows[0].id;
+        await db.query("insert into watchlist (title_id) values ($1)", [other]);
+        await db.query("update watchlist set is_priority = true where title_id = $1", [other]);
+        await db.query("delete from watchlist where title_id = $1", [other]);
+      });
+      expect(rows.map((r) => r.message)).toEqual(["Parazit listeye eklendi", "Parazit listeden çıkarıldı"]);
+    });
+
+    it("says 'watched' when a title leaves the list right after being logged", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        await db.query("delete from watchlist where title_id = $1", [titleId]); // start from an empty list
+        await db.query("insert into watchlist (title_id) values ($1)", [titleId]);
+        await db.query("insert into watch_entries (title_id, kind) values ($1, 'movie')", [titleId]);
+        await db.query("delete from watchlist where title_id = $1", [titleId]);
+      });
+      expect(rows.at(-1)?.message).toBe("Test Film izlendi, listeden çıktı");
+    });
+
+    it("records series status changes", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        const show = (
+          await db.query("insert into titles (tmdb_id, type, title) values (88, 'tv', 'Reply 1988') returning id")
+        ).rows[0].id;
+        await db.query("insert into shows (title_id) values ($1)", [show]);
+        await db.query("update shows set rating = 9 where title_id = $1", [show]); // not a status change
+        await db.query("update shows set status = 'completed' where title_id = $1", [show]);
+      });
+      expect(rows.map((r) => r.message)).toEqual(["Reply 1988 durumu: izliyorum → bitti"]);
+    });
+
+    it("records suggestions sent by visitors, but not read/unread", async () => {
+      const rows = await logged("anon", null, async () => {
+        await db.query("insert into suggestions (kind, message) values ('watch', 'Perfect Days')");
+      });
+      expect(rows.map((r) => r.message)).toEqual(["Yeni öneri geldi (izleme önerisi, anonim)"]);
+
+      const more = await logged("authenticated", OWNER, async () => {
+        await db.query("insert into suggestions (kind, message, name) values ('site', 'Karanlık mod', 'Ayşe')");
+        await db.query("update suggestions set is_read = true");
+        await db.query("delete from suggestions");
+      });
+      expect(more.map((r) => r.message)).toEqual([
+        "Yeni öneri geldi (site hakkında, Ayşe)",
+        "Öneri silindi (site hakkında)",
+      ]);
+    });
+
+    it("is hidden from visitors and can't be written or changed by anyone", async () => {
+      expect(await as("anon", null, () => errorCode("select * from activity_log"))).toBe(PERMISSION_DENIED);
+      expect(
+        await as("authenticated", OWNER, () =>
+          errorCode("insert into activity_log (kind, action, message) values ('entry', 'created', 'fake')"),
+        ),
+      ).toBe(PERMISSION_DENIED);
+      expect(await as("authenticated", OWNER, () => errorCode("delete from activity_log"))).toBe(PERMISSION_DENIED);
+      expect(await as("authenticated", OWNER, () => errorCode("select write_activity('entry','created','x',null)"))).toBe(
+        PERMISSION_DENIED,
+      );
+    });
+
+    it("forgets lines older than six months", async () => {
+      await db.query("begin");
+      try {
+        await db.query(
+          "insert into activity_log (at, kind, action, message) values (now() - interval '7 months', 'entry', 'created', 'old')",
+        );
+        await db.query("insert into suggestions (kind, message) values ('site', 'triggers a new line')");
+        const { rows } = await db.query("select count(*)::int as n from activity_log where message = 'old'");
+        expect(rows[0].n).toBe(0);
+      } finally {
+        await db.query("rollback");
+      }
+    });
+  });
+
   describe("data rules", () => {
     const insert = (values: string) =>
       errorCode(`insert into watch_entries (user_id, title_id, kind, season, episode, rating, mood, at_cinema, cinema_name)

@@ -32,12 +32,14 @@ I watch one episode almost every day, and existing trackers never fit that habit
   rating; logging the final episode offers to close the series
 - **Moods page:** seven mood cards; pick one to see everything that left that feeling, the notes
   written with it, and the month and genre it showed up in most
+- **Watchlist:** films and series I want to watch, added from TMDB search, with a note on why
+  and a star to pin priorities; logging a title takes it off the list
 - **Edit and delete** any entry, with a two-step delete
 - **Public journal, private pen:** anyone can read the log, only the owner can write;
   private notes never leave the database for visitors
 
 **Planned**
-- Archive with filters, monthly pages and a yearly wrap-up
+- About page, monthly pages and a yearly wrap-up
 - AI features: mood suggestions from notes, written monthly summaries, "left you feeling similar" recommendations
 
 ## Tech stack

@@ -6,6 +6,7 @@ import { JOURNAL_TAG } from "@/lib/data/journal";
 import * as field from "@/lib/form";
 import { SHOW_STATUSES } from "@/lib/show-status";
 import { createClient } from "@/lib/supabase/server";
+import { logError } from "@/lib/log";
 
 export type ShowFormState = { error: string | null };
 
@@ -36,7 +37,7 @@ export async function updateShow(_prev: ShowFormState, formData: FormData): Prom
     .update({ status, rating: field.rating(formData, "rating"), finished_at: finishedAt })
     .eq("title_id", titleId);
   if (error) {
-    console.error(error);
+    logError("shows", error);
     return { error: "Dizi güncellenemedi." };
   }
 

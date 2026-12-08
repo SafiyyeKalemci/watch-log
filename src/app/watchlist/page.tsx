@@ -5,6 +5,7 @@ import { PageShell } from "@/components/page-shell";
 import { PosterCard } from "@/components/poster-card";
 import { getWatchlist, type WatchlistItem } from "@/lib/data/watchlist";
 import { shortDateOfTimestamp } from "@/lib/format";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "İzlenecekler · watch-log" };
 
@@ -26,7 +27,7 @@ async function Watchlist() {
   try {
     items = await getWatchlist();
   } catch (error) {
-    console.error(error);
+    logError("watchlist", error);
     return <p className="font-hand text-2xl text-rose-ink">Liste şu an açılamadı, biraz sonra tekrar dene.</p>;
   }
 

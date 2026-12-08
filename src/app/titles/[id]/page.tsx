@@ -13,6 +13,7 @@ import { shortDate } from "@/lib/format";
 import { getMood, MOODS } from "@/lib/moods";
 import { statusLabel } from "@/lib/show-status";
 import type { Season } from "@/lib/tmdb";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Yapım · watch-log" };
 
@@ -35,7 +36,7 @@ async function TitleView({ params }: { params: Promise<{ id: string }> }) {
   try {
     page = await getTitlePage(titleId);
   } catch (error) {
-    console.error(error);
+    logError("title-page", error);
     return <p className="font-hand text-2xl text-rose-ink">Bu sayfa şu an açılamadı, biraz sonra tekrar dene.</p>;
   }
   if (!page) notFound();

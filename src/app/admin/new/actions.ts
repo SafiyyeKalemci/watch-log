@@ -7,6 +7,7 @@ import { saveTitle } from "@/lib/data/titles";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails, type TitleType } from "@/lib/tmdb";
+import { logError } from "@/lib/log";
 
 export type EntryFormState = { error: string | null };
 
@@ -43,7 +44,7 @@ export async function createEntry(
   try {
     details = await getTitleDetails(type as TitleType, tmdbId);
   } catch (error) {
-    console.error(error);
+    logError("new-entry", error);
     return { error: "TMDB'ye ulaşılamadı, biraz sonra tekrar dene." };
   }
 
@@ -75,7 +76,7 @@ export async function createEntry(
   try {
     titleId = await saveTitle(supabase, details);
   } catch (error) {
-    console.error(error);
+    logError("new-entry", error);
     return { error: "Yapım kaydedilemedi." };
   }
   const title = { id: titleId };
@@ -88,7 +89,7 @@ export async function createEntry(
         { title_id: title.id, status: "watching", started_at: watchedAt },
         { onConflict: "user_id,title_id", ignoreDuplicates: true },
       );
-    if (error) console.error(error);
+    if (error) logError("new-entry", error);
   }
 
   // 3) The viewing itself
@@ -98,7 +99,7 @@ export async function createEntry(
     .select("id")
     .single();
   if (entryError || !saved) {
-    console.error(entryError);
+    logError("new-entry", entryError);
     return { error: "Kayıt eklenemedi." };
   }
 
@@ -107,12 +108,12 @@ export async function createEntry(
     const { error } = await supabase
       .from("private_notes")
       .insert({ entry_id: saved.id, note: privateNote });
-    if (error) console.error(error);
+    if (error) logError("new-entry", error);
   }
 
   // 5) Watched it: off the watchlist
   const { error: listError } = await supabase.from("watchlist").delete().eq("title_id", title.id);
-  if (listError) console.error(listError);
+  if (listError) logError("new-entry", listError);
 
   // Public pages show the new entry right away
   updateTag(JOURNAL_TAG);

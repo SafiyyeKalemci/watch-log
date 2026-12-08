@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { removeFromWatchlist, togglePriority } from "./actions";
 import { NoteEditor } from "./note-editor";
 import { WatchlistAdder } from "./watchlist-adder";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Listem · watch-log" };
 
@@ -46,7 +47,7 @@ async function List() {
     .order("is_priority", { ascending: false })
     .order("added_at", { ascending: false });
   if (error) {
-    console.error(error);
+    logError("watchlist", error);
     return <p className="font-hand text-xl text-rose-ink">Liste yüklenemedi.</p>;
   }
 

@@ -10,6 +10,7 @@ import { monthLong } from "@/lib/dates";
 import { shortDate } from "@/lib/format";
 import { getMood, type MoodKey } from "@/lib/moods";
 import { defaultMood, type MoodSummary } from "@/lib/moods-build";
+import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Duygular · watch-log" };
 
@@ -30,7 +31,7 @@ async function Moods({ searchParams }: { searchParams: Promise<Record<string, st
   try {
     summaries = await getMoods();
   } catch (error) {
-    console.error(error);
+    logError("moods", error);
     return <p className="font-hand text-2xl text-rose-ink">Duygular şu an açılamadı, biraz sonra tekrar dene.</p>;
   }
 
