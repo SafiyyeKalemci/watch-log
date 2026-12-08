@@ -4,39 +4,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
 import { Stars } from "@/components/stars";
+import { applyFilters, archiveYears, hrefWith, isFiltered, readFilters } from "@/lib/archive-build";
 import { getArchive, type ArchiveItem } from "@/lib/data/archive";
 import { getMood, MOODS } from "@/lib/moods";
 import { FilterSelect } from "./filter-select";
 
 export const metadata: Metadata = { title: "Arşiv · watch-log" };
-
-type Filters = { type: "all" | "movie" | "tv"; mood: string | null; year: number | null; sort: "recent" | "rating" | "title" };
-
-function readFilters(query: Record<string, string | string[] | undefined>): Filters {
-  const one = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : null);
-  const type = one("type");
-  const sort = one("sort");
-  const year = Number(one("year"));
-  const mood = one("mood");
-  return {
-    type: type === "movie" || type === "tv" ? type : "all",
-    mood: mood && getMood(mood) ? mood : null,
-    year: Number.isInteger(year) && year > 1900 ? year : null,
-    sort: sort === "rating" || sort === "title" ? sort : "recent",
-  };
-}
-
-/** Link to the archive with one filter changed; defaults are left out of the URL */
-function hrefWith(filters: Filters, change: Partial<Filters>): string {
-  const next = { ...filters, ...change };
-  const params = new URLSearchParams();
-  if (next.type !== "all") params.set("type", next.type);
-  if (next.mood) params.set("mood", next.mood);
-  if (next.year) params.set("year", String(next.year));
-  if (next.sort !== "recent") params.set("sort", next.sort);
-  const qs = params.toString();
-  return qs ? `/archive?${qs}` : "/archive";
-}
 
 export default function ArchivePage({ searchParams }: PageProps<"/archive">) {
   return (
@@ -59,21 +32,11 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
     return <p className="font-hand text-2xl text-rose-ink">Arşiv şu an açılamadı, biraz sonra tekrar dene.</p>;
   }
 
-  const years = [...new Set(all.flatMap((i) => i.watchedYears))].sort((a, b) => b - a);
-  const items = all
-    .filter((i) => filters.type === "all" || i.type === filters.type)
-    .filter((i) => !filters.mood || i.moods.some((m) => m === filters.mood))
-    .filter((i) => !filters.year || i.watchedYears.includes(filters.year))
-    .sort((a, b) =>
-      filters.sort === "title"
-        ? a.title.localeCompare(b.title, "tr")
-        : filters.sort === "rating"
-          ? (b.rating ?? 0) - (a.rating ?? 0) || b.lastActivity.localeCompare(a.lastActivity)
-          : b.lastActivity.localeCompare(a.lastActivity),
-    );
+  const years = archiveYears(all);
+  const items = applyFilters(all, filters);
 
   const films = items.filter((i) => i.type === "movie").length;
-  const filtered = filters.type !== "all" || filters.mood || filters.year;
+  const filtered = isFiltered(filters);
 
   return (
     <section className="paper-dots relative rounded-2xl border border-line px-5 pb-8 pt-8 sm:px-8">

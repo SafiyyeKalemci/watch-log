@@ -1,3 +1,7 @@
+import { ratingLabel, starFill } from "@/lib/rating";
+
+export { starFill };
+
 const STAR_PATH =
   "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z";
 
@@ -23,14 +27,9 @@ export function Star({ fill, size }: { fill: number; size: number }) {
   );
 }
 
-/** How full star number `i` (1-5) is for a 1-10 rating */
-export function starFill(rating: number, i: number): number {
-  return rating >= i * 2 ? 1 : rating === i * 2 - 1 ? 0.5 : 0;
-}
-
 /** Five stars, filled up to the rating (stored 1-10, shown with halves) */
 export function Stars({ rating, size = STAR_SIZE }: { rating: number; size?: number }) {
-  const label = `5 üzerinden ${(rating / 2).toLocaleString("tr-TR")}`;
+  const label = `5 üzerinden ${ratingLabel(rating)}`;
   return (
     <span role="img" aria-label={`${label} yıldız`} title={label} className="inline-flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((i) => (

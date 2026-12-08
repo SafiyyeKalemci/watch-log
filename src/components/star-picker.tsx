@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ratingLabel } from "@/lib/rating";
 import { Star, starFill } from "./stars";
 
 /**
@@ -31,7 +32,7 @@ export function StarPicker({
               <button
                 key={v}
                 type="button"
-                aria-label={`${(v / 2).toLocaleString("tr-TR")} yıldız`}
+                aria-label={`${ratingLabel(v)} yıldız`}
                 aria-pressed={value === v}
                 onMouseEnter={() => setHover(v)}
                 onFocus={() => setHover(v)}

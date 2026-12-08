@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { HeatDay, HeatWeek } from "@/lib/data/journal";
+import type { HeatDay, HeatWeek } from "@/lib/journal-build";
 import { longDate } from "@/lib/dates";
 import { getMood, MOODS } from "@/lib/moods";
 import { MoodChip } from "./mood-chip";

@@ -24,9 +24,14 @@ Where watch-log is and where it is going. Checked items are done.
 - [ ] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
 - [ ] Posters with `next/image`; works well on phones
 
+## Tests
+- [x] Unit tests (Vitest) for dates, form validation, next episode, heatmap and archive logic
+- [x] Database security tests: RLS policies, grants and constraints against a real PostgreSQL
+- [ ] GitHub Actions: lint, type-check, tests and build on every push
+- [ ] End-to-end tests (Playwright) with a separate test database, once the site is deployed
+
 ## Phase 3 · Ship it
 - [ ] Deploy on Vercel (Frankfurt region, next to the database)
-- [ ] GitHub Actions: lint and type-check on every push
 - [ ] Keep-alive job so the free Supabase project never pauses
 - [ ] Screenshots in this README
 
@@ -46,4 +51,3 @@ Where watch-log is and where it is going. Checked items are done.
 ## Later
 - [ ] Turkish / English interface
 - [ ] Dark "night notebook" theme
-- [ ] Tests (Vitest, Playwright)
