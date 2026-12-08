@@ -78,9 +78,15 @@ export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: 
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {MOODS.map((m) => (
-          <span key={m.key} className="rounded-full px-3 py-1 text-[13px] font-bold" style={{ background: m.bg, color: m.fg }}>
+          <Link
+            key={m.key}
+            href={`/moods?mood=${m.key}`}
+            title={m.meaning}
+            className="rounded-full px-3 py-1 text-[13px] font-bold transition-transform hover:-translate-y-px"
+            style={{ background: m.bg, color: m.fg }}
+          >
             {m.label}
-          </span>
+          </Link>
         ))}
         <span className="ml-1 flex items-center gap-1.5 text-[13px] text-ink-soft">
           <span aria-hidden className="h-3.5 w-3.5 rounded-[3px]" style={{ background: NO_MOOD }} /> duygu seçilmedi

@@ -30,6 +30,8 @@ I watch one episode almost every day, and existing trackers never fit that habit
 - **Cinema visits as tickets:** films seen at the cinema are drawn as ticket stubs
 - **Series tracking:** status (watching, completed, on hold, dropped), progress and an overall
   rating; logging the final episode offers to close the series
+- **Moods page:** seven mood cards; pick one to see everything that left that feeling, the notes
+  written with it, and the month and genre it showed up in most
 - **Edit and delete** any entry, with a two-step delete
 - **Public journal, private pen:** anyone can read the log, only the owner can write;
   private notes never leave the database for visitors
@@ -88,13 +90,15 @@ Migrations live in [`supabase/migrations`](supabase/migrations).
 
 | Key | Label (TR) | Meaning |
 | --- | --- | --- |
-| `melancholy` | hüzün | a quiet sadness |
-| `warmth` | sıcaklık | tenderness, closeness |
-| `mystery` | gizem | curiosity, wanting to solve it |
-| `calm` | huzur | peace, slowness |
-| `joy` | neşe | lightness, laughter |
-| `tension` | gerilim | suspense, a racing heart |
-| `uncanny` | tuhaflık | unsettling and unreadable; you can't tell what happens next |
+| `melancholy` | hüzün | a quiet sorrow; when it ends, you drift off somewhere far |
+| `warmth` | sıcaklık | a closeness that warms you |
+| `mystery` | gizem | a puzzle you want to solve; you piece the clues together in your head |
+| `calm` | huzur | a calm far from worry; something settles into place inside |
+| `joy` | neşe | a joy that lightens you; you close it with a smile |
+| `tension` | gerilim | a worry that tightens inside; you wait on edge |
+| `uncanny` | tuhaflık | an unsettling uncertainty; you can't tell what comes next |
+
+The Turkish meanings live next to the colors in [`src/lib/moods.ts`](src/lib/moods.ts).
 
 ## Getting started
 
@@ -116,6 +120,26 @@ npm run dev
 ```
 
 Open http://localhost:3000. Sign in at `/login`.
+
+## Testing
+
+```bash
+npm test            # unit tests (and database tests when TEST_DATABASE_URL is set)
+npm run test:watch  # re-run on save
+npm run typecheck
+npm run lint
+```
+
+- **Unit tests** (Vitest) cover the logic that has no database or framework code in it:
+  dates and time zones, form validation, the next-episode rule, and how the heatmap, archive and
+  moods page are built from entries.
+- **Database security tests** run every migration on a real PostgreSQL (with a small stand-in for
+  Supabase's `auth` schema) and check what visitors, the owner and other signed-in users can and
+  can't do: private notes stay private, visitors can't write, nobody can edit someone else's log,
+  and the data rules hold. They need `TEST_DATABASE_URL` pointing at a throwaway database, and
+  refuse to run against a Supabase host.
+- **CI** (GitHub Actions) runs lint, type-check, every test (with a PostgreSQL service) and a
+  production build on each push and pull request.
 
 ## Credits
 

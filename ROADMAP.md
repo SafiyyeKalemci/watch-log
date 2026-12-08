@@ -20,14 +20,14 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Home page: the last seven days and the mood heatmap (tap a day to see what was watched)
 - [x] Title page: details, my episodes colored by mood, my notes
 - [x] Archive: poster grid with filters (type, mood, year watched) and sorting, kept in the URL
-- [ ] Moods page: seven mood cards; tap one to see what left that feeling (posters, notes, stats) on the same page
+- [x] Moods page: seven mood cards; tap one to see what left that feeling (posters, notes, stats) on the same page
 - [ ] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
 - [ ] Posters with `next/image`; works well on phones
 
 ## Tests
 - [x] Unit tests (Vitest) for dates, form validation, next episode, heatmap and archive logic
 - [x] Database security tests: RLS policies, grants and constraints against a real PostgreSQL
-- [ ] GitHub Actions: lint, type-check, tests and build on every push
+- [x] GitHub Actions: lint, type-check, tests and build on every push
 - [ ] End-to-end tests (Playwright) with a separate test database, once the site is deployed
 
 ## Phase 3 · Ship it

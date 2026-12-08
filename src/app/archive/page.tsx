@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
+import { PosterCard } from "@/components/poster-card";
 import { Stars } from "@/components/stars";
 import { applyFilters, archiveYears, hrefWith, isFiltered, readFilters } from "@/lib/archive-build";
 import { getArchive, type ArchiveItem } from "@/lib/data/archive";
@@ -171,30 +171,8 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
 }
 
 function ArchiveCard({ item }: { item: ArchiveItem }) {
-  const mood = getMood(item.topMood);
   return (
-    <Link href={`/titles/${item.id}`} className="group block">
-      <div className="relative overflow-hidden rounded-md border border-line bg-desk transition-transform group-hover:-translate-y-0.5 group-hover:-rotate-1">
-        {item.posterPath ? (
-          <Image
-            src={`https://image.tmdb.org/t/p/w342${item.posterPath}`}
-            alt={`${item.title} afişi`}
-            width={342}
-            height={513}
-            unoptimized
-            className="aspect-[2/3] h-auto w-full object-cover"
-          />
-        ) : (
-          <div aria-hidden className="aspect-[2/3] w-full" />
-        )}
-        {mood && (
-          <span
-            title={`en çok ${mood.label}`}
-            className="absolute inset-x-0 bottom-0 h-2"
-            style={{ background: mood.bg }}
-          />
-        )}
-      </div>
+    <PosterCard id={item.id} title={item.title} posterPath={item.posterPath} mood={item.topMood}>
       <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug">{item.title}</p>
       <p className="text-xs text-ink-soft">
         {item.type === "movie" ? "Film" : "Dizi"}
@@ -205,6 +183,6 @@ function ArchiveCard({ item }: { item: ArchiveItem }) {
           <Stars rating={item.rating} />
         </div>
       )}
-    </Link>
+    </PosterCard>
   );
 }
