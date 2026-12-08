@@ -222,6 +222,7 @@ function FilmHistory({ page }: { page: TitlePageData }) {
   return (
     <section className="rounded-2xl border border-line bg-paper px-6 py-6 sm:px-8">
       <h2 className="mb-3 font-serif text-2xl">İzleme geçmişim</h2>
+      {page.entries.length === 0 && <p className="font-hand text-2xl text-ink-soft">henüz izlenmedi</p>}
       <ul className="flex flex-col gap-3">
         {page.entries.map((e, i) => (
           <li key={e.id}>

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useState } from "react";
 import { MoodPicker } from "@/components/mood-picker";
 import { Poster } from "@/components/poster";
 import { StarPicker } from "@/components/star-picker";
+import { TitleSearch } from "@/components/title-search";
 import { MOODS, type MoodKey } from "@/lib/moods";
 import type { SearchResult, TitleDetails } from "@/lib/tmdb";
 import { createEntry, type EntryFormState } from "./actions";
@@ -43,15 +44,10 @@ export function EntryForm() {
   const presetId = Number(params.get("id"));
   const hasPreset = (presetType === "tv" || presetType === "movie") && presetId > 0;
 
-  // Search
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-
   // Selected title
   const [info, setInfo] = useState<TitleInfo | null>(null);
   const [loadingTitle, setLoadingTitle] = useState(hasPreset);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   // Entry fields
   const [season, setSeason] = useState(1);
@@ -62,40 +58,10 @@ export function EntryForm() {
   const [atCinema, setAtCinema] = useState(false);
   const [showPrivate, setShowPrivate] = useState(false);
 
-  // Debounced search: waits until typing pauses for 300 ms
-  useEffect(() => {
-    if (query.trim().length < 2) return;
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setSearching(true);
-      setSearchError(null);
-      try {
-        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(query.trim())}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { results: SearchResult[] };
-        setResults(data.results);
-      } catch (error) {
-        // A newer keystroke cancelled this request: expected, not an error
-        if (controller.signal.aborted) return;
-        setSearchError("Arama yapılamadı, tekrar dene.");
-        console.error(error);
-      } finally {
-        if (!controller.signal.aborted) setSearching(false);
-      }
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
-
   function applyTitle(data: TitleInfo) {
     setInfo(data);
     setSeason(data.next?.season ?? data.details.seasons[0]?.number ?? 1);
     setEpisode(data.next?.episode ?? 1);
-    setResults([]);
   }
 
   // Load the preset title once
@@ -134,7 +100,6 @@ export function EntryForm() {
 
   function changeTitle() {
     setInfo(null);
-    setQuery("");
     setAtCinema(false);
   }
 
@@ -154,49 +119,13 @@ export function EntryForm() {
   if (!info) {
     return (
       <div className="flex flex-col gap-4">
-        <label htmlFor="search" className="font-hand text-2xl text-ink-soft">
-          ne izledin?
-        </label>
-        <input
-          id="search"
-          type="search"
-          autoFocus
-          autoComplete="off"
-          placeholder="Film ya da dizi adı"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            if (e.target.value.trim().length < 2) setResults([]);
-          }}
-          className="h-12 rounded-xl border border-line bg-card px-4 outline-none focus:border-ink-soft focus:ring-2 focus:ring-[#D6C8EE]"
-        />
-
-        {searching && <p className="text-sm text-ink-soft">Aranıyor…</p>}
+        <TitleSearch label="ne izledin?" onSelect={selectTitle} disabled={loadingTitle} autoFocus={!hasPreset} />
         {loadingTitle && <p className="text-sm text-ink-soft">Yapım açılıyor…</p>}
-        {searchError && <p role="alert" className="font-hand text-xl text-rose-ink">{searchError}</p>}
-
-        <ul className="flex flex-col gap-2">
-          {results.map((r) => (
-            <li key={`${r.type}-${r.tmdbId}`}>
-              <button
-                type="button"
-                onClick={() => selectTitle(r)}
-                disabled={loadingTitle}
-                className="flex w-full items-center gap-3 rounded-xl border border-line bg-card p-2.5 text-left hover:border-ink-soft"
-              >
-                <Poster path={r.posterPath} title={r.title} width={46} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{r.title}</span>
-                  <span className="block truncate text-sm text-ink-soft">
-                    {r.type === "movie" ? "Film" : "Dizi"}
-                    {r.year ? ` · ${r.year}` : ""}
-                    {r.originalTitle && r.originalTitle !== r.title ? ` · ${r.originalTitle}` : ""}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {searchError && (
+          <p role="alert" className="font-hand text-xl text-rose-ink">
+            {searchError}
+          </p>
+        )}
       </div>
     );
   }

@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { JOURNAL_TAG } from "@/lib/data/journal";
+import { saveTitle } from "@/lib/data/titles";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails, type TitleType } from "@/lib/tmdb";
@@ -70,27 +71,14 @@ export async function createEntry(
 
   // --- Save ---------------------------------------------------------------
   // 1) Cache the title (insert, or refresh if it already exists)
-  const { data: title, error: titleError } = await supabase
-    .from("titles")
-    .upsert(
-      {
-        tmdb_id: details.tmdbId,
-        type: details.type,
-        title: details.title,
-        original_title: details.originalTitle,
-        poster_path: details.posterPath,
-        genres: details.genres,
-        runtime: details.runtime,
-        year: details.year,
-      },
-      { onConflict: "tmdb_id,type" },
-    )
-    .select("id")
-    .single();
-  if (titleError || !title) {
-    console.error(titleError);
+  let titleId: number;
+  try {
+    titleId = await saveTitle(supabase, details);
+  } catch (error) {
+    console.error(error);
     return { error: "Yapım kaydedilemedi." };
   }
+  const title = { id: titleId };
 
   // 2) First episode of a series? Start tracking it (keeps the existing row otherwise)
   if (type === "tv") {
@@ -121,6 +109,10 @@ export async function createEntry(
       .insert({ entry_id: saved.id, note: privateNote });
     if (error) console.error(error);
   }
+
+  // 5) Watched it: off the watchlist
+  const { error: listError } = await supabase.from("watchlist").delete().eq("title_id", title.id);
+  if (listError) console.error(listError);
 
   // Public pages show the new entry right away
   updateTag(JOURNAL_TAG);

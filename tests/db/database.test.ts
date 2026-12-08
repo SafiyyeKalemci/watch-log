@@ -153,6 +153,31 @@ describe.skipIf(!url)("database security", () => {
     });
   });
 
+  describe("watchlist", () => {
+    it("is public to read but closed to visitors' writes", async () => {
+      await db.query("insert into watchlist (user_id, title_id, note) values ($1, $2, 'later')", [OWNER, titleId]);
+      const rows = await as("anon", null, async () => (await db.query("select note from watchlist")).rows);
+      expect(rows).toEqual([{ note: "later" }]);
+      expect(await as("anon", null, () => errorCode("delete from watchlist"))).toBe(PERMISSION_DENIED);
+    });
+
+    it("only lets the owner change it", async () => {
+      await as("authenticated", STRANGER, async () => {
+        expect((await db.query("update watchlist set is_priority = true")).rowCount).toBe(0);
+        expect((await db.query("delete from watchlist")).rowCount).toBe(0);
+      });
+      await as("authenticated", OWNER, async () => {
+        expect((await db.query("update watchlist set is_priority = true")).rowCount).toBe(1);
+      });
+    });
+
+    it("holds a title only once", async () => {
+      expect(
+        await errorCode("insert into watchlist (user_id, title_id) values ($1, $2)", [OWNER, titleId]),
+      ).toBe("23505"); // unique_violation
+    });
+  });
+
   describe("data rules", () => {
     const insert = (values: string) =>
       errorCode(`insert into watch_entries (user_id, title_id, kind, season, episode, rating, mood, at_cinema, cinema_name)

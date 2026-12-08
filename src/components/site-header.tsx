@@ -6,12 +6,12 @@ import { NavLinks, NavLinksFallback } from "./nav-links";
 /** The same header on every page */
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-5xl flex-wrap items-baseline justify-between gap-x-6 gap-y-3 px-5 pt-7">
+    <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-x-6 gap-y-3 px-5 pt-7">
       <Link href="/" className="flex items-baseline gap-3">
         <span className="font-serif text-3xl tracking-tight">watch-log</span>
-        <span className="font-hand text-2xl text-rose-ink">seyir defteri</span>
+        <span className="hidden font-hand text-2xl text-rose-ink min-[420px]:inline">seyir defteri</span>
       </Link>
-      <nav aria-label="Ana menü" className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[15px] font-semibold">
+      <nav aria-label="Ana menü" className="flex items-center gap-x-5 gap-y-2 text-[15px] font-semibold">
         <Suspense fallback={<NavLinksFallback />}>
           <NavLinks />
         </Suspense>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/admin", label: "Kayıtlar", exact: true },
   { href: "/admin/shows", label: "Diziler", exact: false },
+  { href: "/admin/watchlist", label: "Listem", exact: false },
 ] as const;
 
 /** Tabs for the admin area; highlights the current one */
