@@ -69,7 +69,7 @@ async function ShowList() {
                         />
                       </span>
                     ) : null}
-                    {s.rating && <Stars rating={s.rating} size={17} />}
+                    {s.rating && <Stars rating={s.rating} />}
                   </Link>
                 </li>
               ))}

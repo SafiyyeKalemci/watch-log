@@ -4,6 +4,9 @@ const STAR_PATH =
 export const STAR_ON = "#D19A2A";
 export const STAR_OFF = "#E6DCCB";
 
+/** One size for every displayed rating on the site (the picker in forms is bigger) */
+export const STAR_SIZE = 19;
+
 /** One star; `fill` is 0, 0.5 or 1 */
 export function Star({ fill, size }: { fill: number; size: number }) {
   return (
@@ -26,13 +29,10 @@ export function starFill(rating: number, i: number): number {
 }
 
 /** Five stars, filled up to the rating (stored 1-10, shown with halves) */
-export function Stars({ rating, size = 16 }: { rating: number; size?: number }) {
+export function Stars({ rating, size = STAR_SIZE }: { rating: number; size?: number }) {
+  const label = `5 üzerinden ${(rating / 2).toLocaleString("tr-TR")}`;
   return (
-    <span
-      role="img"
-      aria-label={`5 üzerinden ${(rating / 2).toLocaleString("tr-TR")} yıldız`}
-      className="inline-flex items-center gap-0.5"
-    >
+    <span role="img" aria-label={`${label} yıldız`} title={label} className="inline-flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} fill={starFill(rating, i)} size={size} />
       ))}

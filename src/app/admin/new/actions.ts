@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { JOURNAL_TAG } from "@/lib/data/journal";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails, type TitleType } from "@/lib/tmdb";
@@ -119,6 +121,9 @@ export async function createEntry(
       .insert({ entry_id: saved.id, note: privateNote });
     if (error) console.error(error);
   }
+
+  // Public pages show the new entry right away
+  updateTag(JOURNAL_TAG);
 
   // The last episode of the last season: offer to close the series
   redirect(isFinale ? `/admin/shows/${title.id}?finished=1` : "/admin");

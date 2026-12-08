@@ -1,24 +1,309 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { MoodChip } from "@/components/mood-chip";
 import { PageShell } from "@/components/page-shell";
+import { Poster } from "@/components/poster";
+import { Stars } from "@/components/stars";
+import { Ticket } from "@/components/ticket";
+import { getTitlePage, type TitleEntry, type TitlePageData } from "@/lib/data/title";
+import { longDate } from "@/lib/dates";
+import { shortDate } from "@/lib/format";
+import { getMood, MOODS } from "@/lib/moods";
+import { statusLabel } from "@/lib/show-status";
+import type { Season } from "@/lib/tmdb";
 
 export const metadata: Metadata = { title: "Yapım · watch-log" };
 
-export default function TitlePage() {
+export default function TitlePage({ params }: PageProps<"/titles/[id]">) {
   return (
     <PageShell>
-      <ComingSoon
-        kicker="yapım sayfası"
-        title="Film ve dizi ayrıntıları"
-        description="Her film ve dizinin kendi sayfası: TMDB bilgileri ve benim bu yapımla geçmişim."
-        tape="#BFD7F0"
-        items={[
-          "Afiş, özet, türler ve oyuncular",
-          "Dizilerde her bölüm bir kutu, rengi bıraktığı duygu",
-          "Bu yapıma yazdığım notlar",
-          "Bende bıraktığı duyguların dağılımı",
-        ]}
-      />
+      <Suspense fallback={<p className="font-hand text-2xl text-ink-soft">sayfa açılıyor…</p>}>
+        <TitleView params={params} />
+      </Suspense>
     </PageShell>
+  );
+}
+
+async function TitleView({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const titleId = Number(id);
+  if (!Number.isInteger(titleId) || titleId <= 0) notFound();
+
+  let page: TitlePageData | null;
+  try {
+    page = await getTitlePage(titleId);
+  } catch (error) {
+    console.error(error);
+    return <p className="font-hand text-2xl text-rose-ink">Bu sayfa şu an açılamadı, biraz sonra tekrar dene.</p>;
+  }
+  if (!page) notFound();
+
+  const isTv = page.type === "tv";
+  const notes = page.entries.filter((e) => e.note);
+
+  return (
+    <>
+      <Hero page={page} />
+
+      <div className="flex flex-wrap items-start gap-7">
+        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-7">
+          {isTv ? (
+            <Episodes seasons={page.details?.seasons ?? []} entries={page.entries} />
+          ) : (
+            <FilmHistory page={page} />
+          )}
+
+          {notes.length > 0 && (
+            <section className="rounded-2xl border border-line bg-paper px-6 py-6 sm:px-8">
+              <h2 className="mb-2 font-serif text-2xl">Notlarım</h2>
+              <ul className="flex flex-col divide-y divide-line">
+                {notes.map((e) => {
+                  const mood = getMood(e.mood);
+                  return (
+                    <li key={e.id} className="flex items-baseline gap-4 py-2.5">
+                      <span className="w-28 shrink-0 text-sm font-bold" style={{ color: mood?.fg ?? "#625C6E" }}>
+                        {e.kind === "episode" ? `${e.season}×${e.episode} · ` : ""}
+                        {shortDate(e.watched_at)}
+                      </span>
+                      <span className="font-hand text-2xl" style={{ color: mood?.fg ?? "#625C6E" }}>
+                        {e.note}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
+          <MoodSummary entries={page.entries} isTv={isTv} />
+          {page.credits && page.credits.cast.length > 0 && <Cast credits={page.credits} />}
+        </aside>
+      </div>
+
+      <p className="text-xs text-ink-soft">Yapım bilgileri ve görseller TMDB&apos;den alınmıştır.</p>
+    </>
+  );
+}
+
+function Hero({ page }: { page: TitlePageData }) {
+  const isTv = page.type === "tv";
+  const d = page.details;
+  const latestRating = page.entries.find((e) => e.rating)?.rating ?? null;
+  const watchedEpisodes = new Set(page.entries.map((e) => `${e.season}x${e.episode}`)).size;
+  const totalEpisodes = d?.seasons.reduce((sum, s) => sum + s.episodeCount, 0) ?? null;
+  const firstDated = [...page.entries].reverse().find((e) => e.watched_at)?.watched_at ?? null;
+  const makers = isTv ? d?.createdBy ?? [] : page.credits?.directors ?? [];
+
+  const facts: { label: string; value: React.ReactNode }[] = isTv
+    ? [
+        { label: "Durum", value: page.show ? statusLabel(page.show.status) : "—" },
+        { label: "İlerleme", value: `${watchedEpisodes}${totalEpisodes ? ` / ${totalEpisodes}` : ""} bölüm` },
+        { label: "Başladım", value: page.show?.started_at ? shortDate(page.show.started_at) : "—" },
+        {
+          label: "Genel puan",
+          value: page.show?.rating ? <Stars rating={page.show.rating} /> : "dizi bitince",
+        },
+      ]
+    : [
+        { label: "Puanım", value: latestRating ? <Stars rating={latestRating} /> : "puansız" },
+        { label: "İzleme", value: `${page.entries.length} kez` },
+        { label: "İlk izleyiş", value: firstDated ? shortDate(firstDated) : "tarih yok" },
+      ];
+
+  return (
+    <section className="paper-dots relative flex flex-wrap gap-8 rounded-2xl border border-line p-6 sm:p-8">
+      <span aria-hidden className="washi -top-2.5 left-14 w-28 -rotate-3 bg-[#BFD7F0]" />
+      <div className="mx-auto shrink-0 -rotate-[1.5deg] sm:mx-0">
+        <Poster path={page.posterPath} title={page.title} width={200} />
+      </div>
+      <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
+        <div>
+          <p className="text-xs font-bold tracking-[0.15em] text-ink-soft">
+            {isTv ? "DİZİ" : "FİLM"}
+            {page.year ? ` · ${page.year}` : ""}
+            {page.runtime ? ` · ${page.runtime} dk${isTv ? " / bölüm" : ""}` : ""}
+          </p>
+          <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{page.title}</h1>
+          {page.originalTitle && page.originalTitle !== page.title && (
+            <p className="mt-1 text-lg text-ink-soft">{page.originalTitle}</p>
+          )}
+          {makers.length > 0 && (
+            <p className="mt-1 text-sm text-ink-soft">
+              {isTv ? "Yaratıcı" : "Yönetmen"}: {makers.join(", ")}
+            </p>
+          )}
+        </div>
+
+        {page.genres.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {page.genres.map((g) => (
+              <span key={g} className="rounded-full bg-desk px-3 py-1 text-[13px] font-semibold">
+                {g}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {d?.overview && <p className="max-w-2xl leading-relaxed">{d.overview}</p>}
+
+        <dl className="mt-1 flex flex-wrap gap-3">
+          {facts.map((f) => (
+            <div key={f.label} className="rounded-xl border border-line bg-card px-4 py-2.5">
+              <dt className="text-xs text-ink-soft">{f.label}</dt>
+              <dd className="font-bold">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/** Every episode as a box, colored by the mood of its latest viewing */
+function Episodes({ seasons, entries }: { seasons: Season[]; entries: TitleEntry[] }) {
+  const latest = new Map<string, TitleEntry>();
+  for (const e of entries) {
+    const key = `${e.season}x${e.episode}`;
+    if (!latest.has(key)) latest.set(key, e); // entries are newest first
+  }
+
+  return (
+    <section className="rounded-2xl border border-line bg-paper px-6 py-6 sm:px-8">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-serif text-2xl">Bölümlerim</h2>
+        <span className="text-sm text-ink-soft">her kutu bir bölüm · rengi bıraktığı duygu</span>
+      </div>
+      {seasons.length === 0 ? (
+        <p className="text-ink-soft">Sezon bilgisi şu an alınamadı.</p>
+      ) : (
+        <div className="flex flex-col gap-5">
+          {seasons.map((season) => (
+            <div key={season.number}>
+              <h3 className="mb-2 text-sm font-bold text-ink-soft">{season.number}. sezon</h3>
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2">
+                {Array.from({ length: season.episodeCount }, (_, i) => i + 1).map((ep) => {
+                  const e = latest.get(`${season.number}x${ep}`);
+                  const mood = getMood(e?.mood);
+                  const label = e
+                    ? `${ep}. bölüm · ${shortDate(e.watched_at)}${mood ? ` · ${mood.label}` : ""}${e.note ? ` · ${e.note}` : ""}`
+                    : `${ep}. bölüm · izlenmedi`;
+                  return (
+                    <li
+                      key={ep}
+                      title={label}
+                      aria-label={label}
+                      className="flex h-14 flex-col justify-between rounded-lg px-2 py-1.5"
+                      style={
+                        e
+                          ? { background: mood?.bg ?? "#D9CFBE", color: mood?.fg ?? "#3E3A4F" }
+                          : { border: "1.5px dashed #D9CFBE", color: "#8C8696" }
+                      }
+                    >
+                      <span className="text-[13px] font-bold">B{ep}</span>
+                      {e && <span className="text-[11px] font-semibold">{shortDate(e.watched_at)}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Every time I watched a film; cinema visits as tickets */
+function FilmHistory({ page }: { page: TitlePageData }) {
+  return (
+    <section className="rounded-2xl border border-line bg-paper px-6 py-6 sm:px-8">
+      <h2 className="mb-3 font-serif text-2xl">İzleme geçmişim</h2>
+      <ul className="flex flex-col gap-3">
+        {page.entries.map((e, i) => (
+          <li key={e.id}>
+            {e.at_cinema ? (
+              <Ticket entry={{ ...e, titles: { title: page.title, poster_path: page.posterPath } }} />
+            ) : (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-card px-4 py-3">
+                <span className="font-bold">{e.watched_at ? longDate(e.watched_at) : "tarih bilinmiyor"}</span>
+                <span className="text-sm text-ink-soft">
+                  {e.is_rewatch || i < page.entries.length - 1 ? "tekrar izleme" : "ilk izleyiş"}
+                </span>
+                {e.rating && <Stars rating={e.rating} />}
+                <MoodChip mood={e.mood} className="ml-auto" />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MoodSummary({ entries, isTv }: { entries: TitleEntry[]; isTv: boolean }) {
+  const counts = MOODS.map((m) => ({ ...m, count: entries.filter((e) => e.mood === m.key).length }))
+    .filter((m) => m.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  return (
+    <section className="relative rounded-2xl border border-line bg-paper px-6 pb-5 pt-6">
+      <span aria-hidden className="washi -top-2 right-8 w-20 rotate-[4deg] bg-[#F5C6D1]" />
+      <h2 className="font-serif text-xl">Bu {isTv ? "dizi" : "film"} bende</h2>
+      {counts.length === 0 ? (
+        <p className="font-hand text-xl text-ink-soft">henüz bir duygu seçilmedi</p>
+      ) : (
+        <>
+          <p className="mb-3 font-hand text-xl" style={{ color: counts[0].fg }}>
+            en çok {counts[0].label} bıraktı
+          </p>
+          <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-full">
+            {counts.map((m) => (
+              <span key={m.key} title={`${m.label} ${m.count}`} style={{ flex: m.count, background: m.bg }} />
+            ))}
+          </div>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-soft">
+            {counts.map((m) => (
+              <span key={m.key}>
+                {m.label} {m.count}
+              </span>
+            ))}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Cast({ credits }: { credits: NonNullable<TitlePageData["credits"]> }) {
+  return (
+    <section className="rounded-2xl border border-line bg-paper px-6 py-5">
+      <h2 className="mb-3 font-serif text-xl">Oyuncular</h2>
+      <ul className="flex flex-col gap-3">
+        {credits.cast.map((c) => (
+          <li key={`${c.name}-${c.character}`} className="flex items-center gap-3">
+            {c.profilePath ? (
+              <Image
+                src={`https://image.tmdb.org/t/p/w92${c.profilePath}`}
+                alt=""
+                width={40}
+                height={40}
+                unoptimized
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span aria-hidden className="h-10 w-10 shrink-0 rounded-full bg-desk" />
+            )}
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{c.name}</span>
+              {c.character && <span className="block truncate text-xs text-ink-soft">{c.character}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -1,8 +1,9 @@
 import "server-only";
-import type { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTitleDetails, nextEpisode, type Season } from "@/lib/tmdb";
 
-type Supabase = Awaited<ReturnType<typeof createClient>>;
+// Works with the signed-in client and the public (visitor) client alike
+type Supabase = SupabaseClient;
 
 export type ShowSummary = {
   titleId: number;

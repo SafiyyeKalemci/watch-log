@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { JOURNAL_TAG } from "@/lib/data/journal";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { getTitleDetails } from "@/lib/tmdb";
@@ -75,6 +77,7 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
     : await supabase.from("private_notes").delete().eq("entry_id", id);
   if (noteError) console.error(noteError);
 
+  updateTag(JOURNAL_TAG);
   redirect("/admin");
 }
 
@@ -88,6 +91,7 @@ export async function deleteEntry(formData: FormData) {
     // The private note goes with it (ON DELETE CASCADE)
     const { error } = await supabase.from("watch_entries").delete().eq("id", id);
     if (error) console.error(error);
+    updateTag(JOURNAL_TAG);
   }
   redirect("/admin");
 }

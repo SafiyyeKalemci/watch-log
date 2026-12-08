@@ -39,3 +39,18 @@ body {
   opacity: 0.85;
   pointer-events: none;
 }
+
+/*
+ * Ticket with scalloped (torn) ends. The bites are cut out with a mask, so
+ * whatever is behind the ticket shows through them.
+ */
+.ticket-edges {
+  --bite: 5px;
+  --step: 12px;
+  -webkit-mask:
+    radial-gradient(circle var(--bite) at 0 50%, #0000 95%, #000) 0 0 / 51% var(--step) repeat-y,
+    radial-gradient(circle var(--bite) at 100% 50%, #0000 95%, #000) 100% 0 / 51% var(--step) repeat-y;
+  mask:
+    radial-gradient(circle var(--bite) at 0 50%, #0000 95%, #000) 0 0 / 51% var(--step) repeat-y,
+    radial-gradient(circle var(--bite) at 100% 50%, #0000 95%, #000) 100% 0 / 51% var(--step) repeat-y;
+}

@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { JOURNAL_TAG } from "@/lib/data/journal";
 import * as field from "@/lib/form";
 import { SHOW_STATUSES } from "@/lib/show-status";
 import { createClient } from "@/lib/supabase/server";
@@ -38,5 +40,6 @@ export async function updateShow(_prev: ShowFormState, formData: FormData): Prom
     return { error: "Dizi güncellenemedi." };
   }
 
+  updateTag(JOURNAL_TAG);
   redirect("/admin/shows");
 }

@@ -1,0 +1,140 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { HeatDay, HeatWeek } from "@/lib/data/journal";
+import { longDate } from "@/lib/dates";
+import { getMood, MOODS } from "@/lib/moods";
+import { MoodChip } from "./mood-chip";
+import { Poster } from "./poster";
+import { Stars } from "./stars";
+
+const EMPTY = "#EEE6D8";
+const NO_MOOD = "#D9CFBE";
+const DAY_LABELS = ["Pzt", "", "Çar", "", "Cum", "", "Paz"];
+
+function cellStyle(day: HeatDay): React.CSSProperties {
+  switch (day.state) {
+    case "future":
+      return { border: "1.5px dashed #DCD2C0" };
+    case "empty":
+      return { background: EMPTY };
+    case "watched":
+      return { background: NO_MOOD };
+    case "mood":
+      return { background: getMood(day.mood)?.bg };
+  }
+}
+
+/**
+ * One square per day, one column per week, newest week on the right.
+ * Tap a day to see what was watched underneath, like GitHub's contribution graph.
+ */
+export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: string }) {
+  const [selected, setSelected] = useState(initialDay);
+  const selectedDay = weeks.flatMap((w) => w.days).find((d) => d.date === selected) ?? null;
+
+  return (
+    <div>
+      <div className="flex gap-3">
+        <div aria-hidden className="flex shrink-0 flex-col gap-[5px] pt-6 text-xs text-ink-soft">
+          {DAY_LABELS.map((label, i) => (
+            <span key={i} className="h-6 leading-6">
+              {label}
+            </span>
+          ))}
+        </div>
+        {/* row-reverse + reversed weeks: the scroll starts at the newest week */}
+        <div
+          role="group"
+          aria-label="Son 6 ayın duygu haritası. Bir güne dokunarak o gün izlenenleri gör."
+          className="flex min-w-0 flex-row-reverse justify-end gap-[5px] overflow-x-auto p-0.5 pb-1"
+        >
+          {[...weeks].reverse().map((week) => (
+            <div key={week.days[0].date} className="flex shrink-0 flex-col gap-[5px]">
+              <span className="h-[19px] whitespace-nowrap text-xs text-ink-soft">{week.label}</span>
+              {week.days.map((day) =>
+                day.state === "future" ? (
+                  <span key={day.date} aria-hidden className="block h-6 w-6 rounded-[5px]" style={cellStyle(day)} />
+                ) : (
+                  <button
+                    key={day.date}
+                    type="button"
+                    title={day.tooltip}
+                    aria-label={day.tooltip}
+                    aria-pressed={day.date === selected}
+                    onClick={() => setSelected(day.date)}
+                    className={`block h-6 w-6 rounded-[5px] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
+                      day.date === selected ? "outline-2 outline-offset-1 outline-ink" : ""
+                    }`}
+                    style={cellStyle(day)}
+                  />
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {MOODS.map((m) => (
+          <span key={m.key} className="rounded-full px-3 py-1 text-[13px] font-bold" style={{ background: m.bg, color: m.fg }}>
+            {m.label}
+          </span>
+        ))}
+        <span className="ml-1 flex items-center gap-1.5 text-[13px] text-ink-soft">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-[3px]" style={{ background: NO_MOOD }} /> duygu seçilmedi
+        </span>
+        <span className="flex items-center gap-1.5 text-[13px] text-ink-soft">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-[3px]" style={{ background: EMPTY }} /> izlenmedi
+        </span>
+      </div>
+
+      {selectedDay && <DayPanel day={selectedDay} />}
+    </div>
+  );
+}
+
+/** The selected day's entries, under the heatmap */
+function DayPanel({ day }: { day: HeatDay }) {
+  return (
+    <section aria-live="polite" className="mt-5 rounded-xl border border-line bg-card px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="font-serif text-xl first-letter:uppercase">{longDate(day.date)}</h2>
+        <MoodChip mood={day.mood} />
+      </div>
+
+      {day.entries.length === 0 ? (
+        <p className="mt-1 font-hand text-xl text-ink-soft">bu gün bir şey izlenmedi</p>
+      ) : (
+        <ul className="mt-2 flex flex-col divide-y divide-line">
+          {day.entries.map((e) => {
+            const mood = getMood(e.mood);
+            return (
+              <li key={e.id}>
+                <Link href={`/titles/${e.titleId}`} className="flex items-center gap-3 rounded-lg py-2.5 hover:bg-paper">
+                  <Poster path={e.posterPath} title={e.title} width={36} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-3">
+                      <span className="font-bold">{e.title}</span>
+                      <span className="text-sm text-ink-soft">
+                        {e.kind === "episode" ? `${e.season}. sezon · ${e.episode}. bölüm` : e.atCinema ? "sinemada" : "film"}
+                      </span>
+                      {e.rating && <Stars rating={e.rating} />}
+                    </span>
+                    {e.note && (
+                      <span className="block truncate font-hand text-xl" style={{ color: mood?.fg ?? "#625C6E" }}>
+                        {e.note}
+                      </span>
+                    )}
+                  </span>
+                  <MoodChip mood={e.mood} className="shrink-0" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

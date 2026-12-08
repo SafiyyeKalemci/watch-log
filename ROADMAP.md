@@ -8,17 +8,20 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Sign-in, protected admin area, sign-out
 - [x] Mood-journal design tokens and fonts
 
-## Phase 1 · Logging (MVP)
+## Phase 1 · Logging (MVP) ✅
 - [x] TMDB search through a server-side route (API key never reaches the browser)
 - [x] Add entry: film or episode, date (or "don't remember"), mood, note, private note, cinema
 - [x] Half-star ratings and cinema visits shown as tickets
-- [ ] "Next episode" shortcut for the series I'm watching
-- [ ] Edit and delete entries; series status (watching, completed, dropped)
+- [x] "Next episode" shortcut for the series I'm watching
+- [x] Edit and delete entries; series status (watching, completed, dropped)
+- [x] Site header and footer; placeholder pages for upcoming sections
 
 ## Phase 2 · The public journal
-- [ ] Home page: this week's entries and the mood heatmap
-- [ ] Title page: details, my episodes colored by mood, my notes
-- [ ] Archive with filters (type, mood, year)
+- [x] Home page: the last seven days and the mood heatmap (tap a day to see what was watched)
+- [x] Title page: details, my episodes colored by mood, my notes
+- [x] Archive: poster grid with filters (type, mood, year watched) and sorting, kept in the URL
+- [ ] Moods page: seven mood cards; tap one to see what left that feeling (posters, notes, stats) on the same page
+- [ ] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
 - [ ] Posters with `next/image`; works well on phones
 
 ## Phase 3 · Ship it

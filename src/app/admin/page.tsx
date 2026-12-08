@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { MoodChip } from "@/components/mood-chip";
 import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
+import { Ticket } from "@/components/ticket";
 import { getShows } from "@/lib/data/shows";
 import { shortDate } from "@/lib/format";
-import { getMood } from "@/lib/moods";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Yönetim · watch-log" };
@@ -119,7 +120,7 @@ async function RecentEntries() {
             className="block rounded-xl transition-colors hover:bg-card/70"
             aria-label={`${e.titles.title} kaydını düzenle`}
           >
-            {e.at_cinema ? <TicketEntry entry={e} /> : <PlainEntry entry={e} />}
+            {e.at_cinema ? <Ticket entry={e} /> : <PlainEntry entry={e} />}
           </Link>
         </li>
       ))}
@@ -137,45 +138,12 @@ function PlainEntry({ entry: e }: { entry: RecentEntry }) {
           <span className="text-sm text-ink-soft">
             {e.kind === "episode" ? `${e.season}. sezon · ${e.episode}. bölüm` : "film"}
           </span>
-          {e.rating && <Stars rating={e.rating} size={19} />}
+          {e.rating && <Stars rating={e.rating} />}
         </p>
         {e.note && <p className="truncate font-hand text-xl text-ink-soft">{e.note}</p>}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <span className="text-sm text-ink-soft">{shortDate(e.watched_at)}</span>
-        <MoodChip mood={e.mood} />
-      </div>
-    </div>
-  );
-}
-
-function MoodChip({ mood: key }: { mood: string | null }) {
-  const mood = getMood(key);
-  if (!mood) return null;
-  return (
-    <span className="rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: mood.bg, color: mood.fg }}>
-      {mood.label}
-    </span>
-  );
-}
-
-/** A cinema visit, drawn as a ticket with a tear-off stub */
-function TicketEntry({ entry: e }: { entry: RecentEntry }) {
-  return (
-    <div className="flex overflow-hidden rounded-xl border-[1.5px] border-dashed border-[#E79AAE] bg-card">
-      <div className="flex min-w-0 flex-1 items-center gap-4 p-3">
-        <Poster path={e.titles.poster_path} title={e.titles.title} width={52} />
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-[0.15em] text-rose-ink">
-            SİNEMA BİLETİ · {shortDate(e.watched_at).toLocaleUpperCase("tr-TR")}
-          </p>
-          <p className="truncate font-serif text-xl">{e.titles.title}</p>
-          {e.note && <p className="truncate font-hand text-xl text-rose-ink">{e.note}</p>}
-        </div>
-      </div>
-      <div className="flex w-32 shrink-0 flex-col items-center justify-center gap-1.5 border-l-[1.5px] border-dashed border-[#E79AAE] bg-[#F5C6D1]/60 px-2 py-3 text-center">
-        {e.cinema_name && <span className="line-clamp-2 text-xs font-bold text-rose-ink">{e.cinema_name}</span>}
-        {e.rating && <Stars rating={e.rating} size={19} />}
         <MoodChip mood={e.mood} />
       </div>
     </div>

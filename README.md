@@ -1,8 +1,13 @@
-# watch-log · a mood journal for films & series
+# watch-log · seyir defteri
 
-A personal watch log where every film and episode leaves a **color**: the feeling it left behind.
-Instead of star ratings alone, each entry can carry a mood (melancholy, warmth, mystery, calm, joy,
-tension, uncanny), and the site turns those moods into a heatmap, monthly pages and a yearly wrap-up.
+A watch log for films & series, with a mood for every entry.
+
+Every film and episode I watch goes into the log, and each entry can carry the **feeling it left
+behind** (melancholy, warmth, mystery, calm, joy, tension, uncanny). The site turns those moods into
+a heatmap, title pages and, later, monthly pages and a yearly wrap-up.
+
+The Turkish subtitle, *seyir defteri*, means "watching notebook", and it's also the Turkish word
+for a ship's **logbook**, which is what a watch-log is.
 
 I started writing what I watched in a paper notebook, then decided to build my own notebook instead.
 I watch one episode almost every day, and existing trackers never fit that habit.
@@ -13,14 +18,24 @@ I watch one episode almost every day, and existing trackers never fit that habit
 ## Features
 
 **Built**
-- Public journal, private pen: anyone can read the log, only the owner can write
-- Email/password sign-in with a protected admin area
-- "Mood journal" design system: dot-grid paper, washi tape, handwritten notes, seven pastel moods
+- **Mood heatmap:** the last six months, one square per day, colored by the feeling that day left;
+  tap a day to see what was watched (like GitHub's contribution graph)
+- **Title pages:** poster, TMDB overview, cast and crew; for series, every episode as a box colored
+  by its mood; for films, every viewing (cinema visits as tickets); my notes and the title's mood mix
+- **Journal home page:** the last seven days with handwritten-style notes, this month's page
+  (counts, dominant mood, mood distribution) and the series I'm currently watching
+- **Fast logging:** TMDB search with posters; log a film or an episode with a date
+  (or "don't remember"), a mood, half-star ratings, a public note and a private note
+- **"Continue watching":** one tap opens the form on the next episode of each series I'm watching
+- **Cinema visits as tickets:** films seen at the cinema are drawn as ticket stubs
+- **Series tracking:** status (watching, completed, on hold, dropped), progress and an overall
+  rating; logging the final episode offers to close the series
+- **Edit and delete** any entry, with a two-step delete
+- **Public journal, private pen:** anyone can read the log, only the owner can write;
+  private notes never leave the database for visitors
 
 **Planned**
-- Log a film or an episode in seconds, with TMDB search and posters
-- Mood heatmap, monthly pages and a yearly summary
-- Cinema visits shown as ticket stubs
+- Archive with filters, monthly pages and a yearly wrap-up
 - AI features: mood suggestions from notes, written monthly summaries, "left you feeling similar" recommendations
 
 ## Tech stack
@@ -44,6 +59,15 @@ inside the public `watch_entries` table would have leaked through the public rea
 
 **Unknown dates are first-class.** Back-filled history often has no date, so `watched_at` is nullable.
 Undated entries count in lists and ratings but stay out of the heatmap and monthly summaries.
+
+**Cached public pages, fresh after every write.** Public data is read with a cookie-free
+visitor client inside `"use cache"` functions tagged `journal`. Every Server Action that writes
+calls `updateTag("journal")`, so the home page is fast for visitors and up to date right after
+I log something.
+
+**Time zones on purpose.** "Today" for a new entry is worked out in the browser, and the
+journal's weeks and months use a fixed site time zone (Europe/Istanbul), so an episode logged
+after midnight never lands on the wrong day when the server runs in UTC.
 
 **Sessions refresh at the edge.** `src/proxy.ts` (Next.js 16's renamed middleware) refreshes the
 Supabase session on every request and guards `/admin`; the admin page checks again on the server.

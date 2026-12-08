@@ -30,6 +30,13 @@ export type TitleDetails = SearchResult & {
   overview: string;
   /** Only for series; specials (season 0) are left out */
   seasons: Season[];
+  /** Series creators (empty for films) */
+  createdBy: string[];
+};
+
+export type Credits = {
+  directors: string[];
+  cast: { name: string; character: string; profilePath: string | null }[];
 };
 
 type RawTitle = {
@@ -47,6 +54,7 @@ type RawTitle = {
   runtime?: number | null;
   episode_run_time?: number[];
   seasons?: { season_number: number; name: string; episode_count: number }[];
+  created_by?: { name: string }[];
 };
 
 async function tmdb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
@@ -113,6 +121,27 @@ export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<
             .filter((s) => s.season_number > 0 && s.episode_count > 0)
             .map((s) => ({ number: s.season_number, name: s.name, episodeCount: s.episode_count }))
         : [],
+    createdBy: (raw.created_by ?? []).map((c) => c.name),
+  };
+}
+
+/** Directors and the first few cast members */
+export async function getCredits(type: TitleType, tmdbId: number): Promise<Credits> {
+  "use cache";
+  cacheLife("days");
+
+  const raw = await tmdb<{
+    cast?: { name: string; character?: string; profile_path?: string | null }[];
+    crew?: { name: string; job?: string }[];
+  }>(`/${type}/${tmdbId}/credits`);
+
+  return {
+    directors: (raw.crew ?? []).filter((c) => c.job === "Director").map((c) => c.name).slice(0, 3),
+    cast: (raw.cast ?? []).slice(0, 6).map((c) => ({
+      name: c.name,
+      character: c.character ?? "",
+      profilePath: c.profile_path ?? null,
+    })),
   };
 }
 

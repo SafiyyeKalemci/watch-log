@@ -21,7 +21,7 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "watch-log · duygu defteri",
+  title: "watch-log · seyir defteri",
   description: "Kişisel film ve dizi izleme günlüğü",
 };
 
