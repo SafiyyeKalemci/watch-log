@@ -1,67 +1,20 @@
-import { Suspense } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { ComingSoon } from "@/components/coming-soon";
+import { PageShell } from "@/components/page-shell";
 
-// Temporary home page: checks the Supabase connection and access rules.
-export default function Home() {
+export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-6 py-16">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">watch-log</h1>
-        <p className="mt-2 text-zinc-500">Film ve dizi günlüğü · yapım aşamasında</p>
-      </div>
-
-      <Suspense fallback={<p className="text-zinc-500">Veritabanı kontrol ediliyor…</p>}>
-        <DatabaseStatus />
-      </Suspense>
-    </main>
-  );
-}
-
-const TABLES = ["titles", "shows", "watch_entries", "private_notes"] as const;
-
-async function DatabaseStatus() {
-  const supabase = await createClient();
-
-  const [{ data: claims }, ...results] = await Promise.all([
-    supabase.auth.getClaims(),
-    ...TABLES.map(async (table) => {
-      // limit(0) instead of head:true so errors come back with a message
-      const { count, error, status } = await supabase
-        .from(table)
-        .select("*", { count: "exact" })
-        .limit(0);
-      return {
-        table,
-        count,
-        code: error?.code,
-        error: error ? `HTTP ${status} · ${error.code ?? ""} ${error.message}` : null,
-      };
-    }),
-  ]);
-
-  const isVisitor = !claims?.claims;
-  // Visitors being denied private_notes is expected, not an error
-  const isExpected = (r: (typeof results)[number]) =>
-    isVisitor && r.table === "private_notes" && r.code === "42501";
-  const allOk = results.every((r) => !r.error || isExpected(r));
-
-  return (
-    <section className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-      <h2 className="font-medium">
-        {allOk ? "✅ Supabase bağlantısı çalışıyor" : "❌ Bağlantıda sorun var"}
-      </h2>
-      <p className="mt-1 text-sm text-zinc-500">
-        Oturum: {!isVisitor ? "giriş yapıldı" : "giriş yapılmadı (ziyaretçi)"}
-      </p>
-      <ul className="mt-4 space-y-1 font-mono text-sm">
-        {results.map((r) => (
-          <li key={r.table}>
-            {isExpected(r)
-              ? `🔒 ${r.table}: ziyaretçiye kapalı (beklenen)`
-              : `${r.error ? "✗" : "✓"} ${r.table}: ${r.error ?? `${r.count} kayıt`}`}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <PageShell>
+      <ComingSoon
+        kicker="defter"
+        title="Son 6 ay nasıl hissettirdi?"
+        description="Ana sayfa, izlediğim her şeyin bıraktığı duyguları bir defter sayfası gibi gösterecek."
+        items={[
+          "Duygu haritası: her gün bir kare, rengi o günün duygusu",
+          "Bu haftanın kayıtları, el yazısı notlarla",
+          "Sinemada izlenenler bilet olarak",
+          "Bu ayın sayfası ve şu sıralar izlenen dizi",
+        ]}
+      />
+    </PageShell>
   );
 }

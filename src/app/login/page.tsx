@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Giriş · watch-log" };
@@ -17,9 +16,7 @@ export default function LoginPage() {
           className="washi -top-2 right-10 w-20 rotate-[4deg] bg-[#CDE8D5]"
         />
 
-        <Link href="/" className="font-serif text-3xl tracking-tight">
-          watch-log
-        </Link>
+        <h1 className="font-serif text-3xl tracking-tight">Giriş</h1>
         <p className="mb-8 font-hand text-2xl text-rose-ink">
           defterini aç
         </p>
