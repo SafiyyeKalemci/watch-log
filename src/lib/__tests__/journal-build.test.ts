@@ -10,9 +10,8 @@ function entry(watched_at: string, over: Partial<JournalEntry> = {}): JournalEnt
   return {
     id,
     title_id: 1,
-    kind: "episode",
-    season: 1,
-    episode: id,
+    kind: "season",
+    season: id,
     watched_at,
     rating: null,
     mood: null,
@@ -21,6 +20,8 @@ function entry(watched_at: string, over: Partial<JournalEntry> = {}): JournalEnt
     cinema_name: null,
     created_at: `${watched_at}T20:00:0${id % 10}Z`,
     titles: { title: "Reply 1988", poster_path: null },
+    episodes: 10,
+    minutes: 600,
     ...over,
   };
 }
@@ -73,19 +74,34 @@ describe("day colors", () => {
 });
 
 describe("stats", () => {
-  it("counts days, episodes, films and the longest streak", () => {
+  it("counts days, films, seasons, their episodes and hours", () => {
     const j = buildJournal(
       [
         entry("2026-12-01"),
-        entry("2026-12-02"),
-        entry("2026-12-03", { kind: "movie", season: null, episode: null }),
-        entry("2026-12-05"),
+        entry("2026-12-02", { episodes: 16, minutes: 1440 }),
+        entry("2026-12-03", { kind: "movie", season: null, episodes: null, minutes: 125 }),
+        entry("2026-12-05", { episodes: null, minutes: null }), // TMDB unknown: counted, but adds no time
         entry("2026-12-05"),
       ],
       TODAY,
       [],
     );
-    expect(j.stats).toEqual({ days: 4, episodes: 4, films: 1, longestStreak: 3 });
+    // 600 + 1440 + 125 + 600 = 2765 minutes, about 46 hours
+    expect(j.stats).toEqual({ days: 4, films: 1, seasons: 4, episodes: 36, hours: 46 });
+  });
+});
+
+describe("seasons finished together", () => {
+  it("show as one line in the recent list and the day panel", () => {
+    const j = buildJournal(
+      [entry("2026-12-07", { season: 1, mood: "joy" }), entry("2026-12-07", { season: 2, mood: "joy" })],
+      TODAY,
+      [],
+    );
+    expect(j.recent).toHaveLength(1);
+    expect(j.recent[0].seasons).toEqual([1, 2]);
+    expect(day(j, "2026-12-07").entries.map((e) => e.seasons)).toEqual([[1, 2]]);
+    expect(day(j, "2026-12-07").tooltip).toContain("Reply 1988 (1.–2. sezon)");
   });
 });
 
@@ -99,7 +115,7 @@ describe("month page", () => {
     );
     // ICU versions differ on capitalisation; the page capitalises it anyway
     expect(j.month.name.toLocaleLowerCase("tr-TR")).toBe("aralık");
-    expect(j.month.episodes).toBe(3);
+    expect(j.month.seasons).toBe(3);
     expect(j.month.days).toBe(3);
     expect(j.month.moods.map((m) => [m.key, m.count])).toEqual([
       ["uncanny", 2],

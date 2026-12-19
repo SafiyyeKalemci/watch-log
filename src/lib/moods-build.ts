@@ -7,9 +7,8 @@ import { MOODS, type MoodKey } from "./moods";
 export type MoodRow = {
   id: number;
   title_id: number;
-  kind: "movie" | "episode";
+  kind: "movie" | "season";
   season: number | null;
-  episode: number | null;
   watched_at: string | null;
   mood: MoodKey | null;
   note: string | null;
@@ -118,7 +117,7 @@ export function buildMoods(rows: MoodRow[]): MoodSummary[] {
           title: r.titles.title,
           note: r.note!,
           date: r.watched_at,
-          label: r.kind === "episode" ? `${r.titles.title} · ${r.season}×${r.episode}` : r.titles.title,
+          label: r.kind === "season" ? `${r.titles.title} · ${r.season}. sezon` : r.titles.title,
         })),
       topMonth: topOf(months),
       topGenre: topOf(genres),

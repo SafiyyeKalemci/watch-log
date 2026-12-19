@@ -13,7 +13,7 @@ export async function getMoods(): Promise<MoodSummary[]> {
   const { data, error } = await createPublicClient()
     .from("watch_entries")
     .select(
-      "id, title_id, kind, season, episode, watched_at, mood, note, created_at, titles(id, type, title, year, poster_path, genres)",
+      "id, title_id, kind, season, watched_at, mood, note, created_at, titles(id, type, title, year, poster_path, genres)",
     )
     .order("watched_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });

@@ -10,26 +10,27 @@ Where watch-log is and where it is going. Checked items are done.
 
 ## Phase 1 · Logging (MVP) ✅
 - [x] TMDB search through a server-side route (API key never reaches the browser)
-- [x] Add entry: film or episode, date (or "don't remember"), mood, note, private note, cinema
+- [x] Add entry: film or series, date (or "don't remember"), mood, note, private note, cinema
 - [x] Half-star ratings and cinema visits shown as tickets
-- [x] "Next episode" shortcut for the series I'm watching
+- [x] "Continue watching" shortcut for the series I'm watching
 - [x] Edit and delete entries; series status (watching, completed, dropped)
 - [x] Site header and footer; placeholder pages for upcoming sections
 
 ## Phase 2 · The public journal
 - [x] Home page: the last seven days and the mood heatmap (tap a day to see what was watched)
-- [x] Title page: details, my episodes colored by mood, my notes
+- [x] Title page: details, my seasons colored by mood, my notes
 - [x] Archive: poster grid with filters (type, mood, year watched) and sorting, kept in the URL
 - [x] Moods page: seven mood cards; tap one to see what left that feeling (posters, notes, stats) on the same page
 - [x] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
 - [x] Hamburger menu on phones
+- [x] Season-based series tracking: status, season in progress, finished seasons; watch time from TMDB
 - [ ] About page: the story of the *seyir defteri*, the seven moods, how it's built
 - [ ] Monthly page: counts, dominant mood, mood distribution
 - [ ] Yearly wrap-up
 - [ ] Mobile pass over every page, once all pages exist
 
 ## Tests
-- [x] Unit tests (Vitest) for dates, form validation, next episode, heatmap and archive logic
+- [x] Unit tests (Vitest) for dates, form validation, season tracking, heatmap and archive logic
 - [x] Database security tests: RLS policies, grants and constraints against a real PostgreSQL
 - [x] GitHub Actions: lint, type-check, tests and build on every push
 - [ ] End-to-end tests (Playwright) with a separate test database, once the site is deployed
@@ -40,7 +41,7 @@ Where watch-log is and where it is going. Checked items are done.
 - [ ] Screenshots in this README
 
 ## Phase 4 · History
-- [ ] Mark whole seasons as watched without dates
+- [x] Mark whole seasons as watched without dates
 - [ ] Import from a Letterboxd CSV export
 
 ## Phase 5 · AI

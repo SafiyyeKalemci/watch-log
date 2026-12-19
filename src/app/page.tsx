@@ -7,9 +7,10 @@ import { PageShell } from "@/components/page-shell";
 import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
 import { Ticket } from "@/components/ticket";
-import { getJournal, type Journal, type JournalEntry } from "@/lib/data/journal";
+import { getJournal, type Journal, type JournalItem } from "@/lib/data/journal";
 import { longDate } from "@/lib/dates";
 import { getMood } from "@/lib/moods";
+import { seasonsLabel } from "@/lib/seasons";
 import { logError } from "@/lib/log";
 
 export default function HomePage() {
@@ -47,7 +48,8 @@ async function JournalView() {
             <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">Son 6 ay nasıl hissettirdi?</h1>
           </div>
           <p className="text-sm text-ink-soft">
-            {stats.days} gün izleme · {stats.episodes} bölüm · {stats.films} film · en uzun seri {stats.longestStreak} gün
+            {stats.days} gün izleme · {stats.films} film · {stats.seasons} sezon
+            {stats.episodes > 0 ? ` (${stats.episodes} bölüm)` : ""} · yaklaşık {stats.hours} saat
           </p>
         </div>
         <Heatmap weeks={journal.heatmap} initialDay={journal.selectedDay} />
@@ -85,7 +87,7 @@ async function JournalView() {
 }
 
 /** One line of the journal with a date stamp in the entry's mood color */
-function EntryRow({ entry: e }: { entry: JournalEntry }) {
+function EntryRow({ entry: e }: { entry: JournalItem }) {
   const mood = getMood(e.mood);
   const [, , day] = e.watched_at.split("-");
   const month = new Intl.DateTimeFormat("tr-TR", { month: "short", timeZone: "UTC" })
@@ -106,10 +108,8 @@ function EntryRow({ entry: e }: { entry: JournalEntry }) {
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-3">
           <span className="font-bold">{e.titles.title}</span>
-          {e.kind === "episode" ? (
-            <span className="text-sm text-ink-soft">
-              {e.season}. sezon · {e.episode}. bölüm
-            </span>
+          {e.kind === "season" ? (
+            <span className="text-sm text-ink-soft">{seasonsLabel(e.seasons)} bitti</span>
           ) : (
             e.rating && <Stars rating={e.rating} />
           )}
@@ -143,9 +143,9 @@ function MonthPage({ month }: { month: Journal["month"] }) {
 
       <dl className="my-4 grid grid-cols-3 gap-2.5">
         {[
-          ["Bölüm", month.episodes],
           ["Film", month.films],
-          ["Gün", month.days],
+          ["Sezon", month.seasons],
+          ["Saat", month.hours],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-desk px-3 py-2.5">
             <dt className="text-xs text-ink-soft">{label}</dt>
@@ -187,14 +187,15 @@ function Watching({ shows }: { shows: Journal["watching"] }) {
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{s.title}</span>
                 <span className="block text-xs text-ink-soft">
-                  {s.watchedEpisodes}
-                  {s.totalEpisodes ? ` / ${s.totalEpisodes}` : ""} bölüm
+                  {s.currentSeason ? `${s.currentSeason}. sezonda · ` : ""}
+                  {s.finishedSeasons.length}
+                  {s.seasons ? ` / ${s.seasons.length}` : ""} sezon bitti
                 </span>
-                {s.totalEpisodes ? (
+                {s.seasons?.length ? (
                   <span aria-hidden className="mt-1.5 block h-2 overflow-hidden rounded-full bg-line">
                     <span
                       className="block h-full rounded-full bg-[#7FA7D3]"
-                      style={{ width: `${Math.min(100, (s.watchedEpisodes / s.totalEpisodes) * 100)}%` }}
+                      style={{ width: `${Math.min(100, (s.finishedSeasons.length / s.seasons.length) * 100)}%` }}
                     />
                   </span>
                 ) : null}

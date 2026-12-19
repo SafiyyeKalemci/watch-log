@@ -23,6 +23,10 @@ export type ArchiveItem = {
   /** Latest watch date (or log date for undated entries), for sorting */
   lastActivity: string;
   entryCount: number;
+  /** Series only: watching, completed, on_hold, dropped */
+  status: string | null;
+  /** Series only: the season in progress */
+  currentSeason: number | null;
 };
 
 export type ArchiveRow = {
@@ -34,30 +38,48 @@ export type ArchiveRow = {
   titles: { id: number; type: TitleType; title: string; year: number | null; poster_path: string | null };
 };
 
+export type ArchiveShow = {
+  title_id: number;
+  status: string;
+  rating: number | null;
+  current_season: number | null;
+  started_at: string | null;
+  titles: ArchiveRow["titles"];
+};
+
+type Building = ArchiveItem & { moodCounts: Map<MoodKey, number> };
+
+function newItem(titles: ArchiveRow["titles"]): Building {
+  return {
+    id: titles.id,
+    type: titles.type,
+    title: titles.title,
+    year: titles.year,
+    posterPath: titles.poster_path,
+    rating: null,
+    topMood: null,
+    moods: [],
+    watchedYears: [],
+    lastActivity: "",
+    entryCount: 0,
+    status: null,
+    currentSeason: null,
+    moodCounts: new Map(),
+  };
+}
+
 /**
- * @param rows        every entry, oldest first (undated ones first)
- * @param showRatings overall rating per series title id
+ * @param rows  every entry, oldest first (undated ones first)
+ * @param shows every tracked series, so one started but with no season
+ *              finished yet still shows up
  */
-export function buildArchive(rows: ArchiveRow[], showRatings: Map<number, number | null>): ArchiveItem[] {
-  const items = new Map<number, ArchiveItem & { moodCounts: Map<MoodKey, number> }>();
+export function buildArchive(rows: ArchiveRow[], shows: ArchiveShow[]): ArchiveItem[] {
+  const items = new Map<number, Building>();
 
   for (const e of rows) {
     let item = items.get(e.title_id);
     if (!item) {
-      item = {
-        id: e.titles.id,
-        type: e.titles.type,
-        title: e.titles.title,
-        year: e.titles.year,
-        posterPath: e.titles.poster_path,
-        rating: null,
-        topMood: null,
-        moods: [],
-        watchedYears: [],
-        lastActivity: "",
-        entryCount: 0,
-        moodCounts: new Map(),
-      };
+      item = newItem(e.titles);
       items.set(e.title_id, item);
     }
     item.entryCount++;
@@ -72,6 +94,18 @@ export function buildArchive(rows: ArchiveRow[], showRatings: Map<number, number
     if (activity > item.lastActivity) item.lastActivity = activity;
   }
 
+  for (const s of shows) {
+    let item = items.get(s.title_id);
+    if (!item) {
+      item = newItem(s.titles);
+      item.lastActivity = s.started_at ?? "";
+      items.set(s.title_id, item);
+    }
+    item.rating = s.rating;
+    item.status = s.status;
+    item.currentSeason = s.status === "completed" ? null : s.current_season;
+  }
+
   return [...items.values()].map(({ moodCounts, ...item }) => {
     // Most common first; ties keep the palette order
     const ranked = MOODS.map((m) => m.key)
@@ -79,7 +113,6 @@ export function buildArchive(rows: ArchiveRow[], showRatings: Map<number, number
       .sort((a, b) => moodCounts.get(b)! - moodCounts.get(a)!);
     return {
       ...item,
-      rating: item.type === "tv" ? (showRatings.get(item.id) ?? null) : item.rating,
       topMood: ranked[0] ?? null,
       moods: ranked,
     };

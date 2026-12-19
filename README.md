@@ -2,7 +2,7 @@
 
 A watch log for films & series, with a mood for every entry.
 
-Every film and episode I watch goes into the log, and each entry can carry the **feeling it left
+Every film and every season I watch goes into the log, and each entry can carry the **feeling it left
 behind** (melancholy, warmth, mystery, calm, joy, tension, uncanny). The site turns those moods into
 a heatmap, title pages and, later, monthly pages and a yearly wrap-up.
 
@@ -10,7 +10,8 @@ The Turkish subtitle, *seyir defteri*, means "watching notebook", and it's also 
 for a ship's **logbook**, which is what a watch-log is.
 
 I started writing what I watched in a paper notebook, then decided to build my own notebook instead.
-I watch one episode almost every day, and existing trackers never fit that habit.
+I watch one episode almost every day, and existing trackers never fit that habit. Logging every
+single episode wouldn't last either, so series are tracked a season at a time.
 
 > **Status:** work in progress. See the [roadmap](ROADMAP.md) for what's done and what's next.
 > The interface is in Turkish; the code, docs and data model are in English.
@@ -20,16 +21,21 @@ I watch one episode almost every day, and existing trackers never fit that habit
 **Built**
 - **Mood heatmap:** the last six months, one square per day, colored by the feeling that day left;
   tap a day to see what was watched (like GitHub's contribution graph)
-- **Title pages:** poster, TMDB overview, cast and crew; for series, every episode as a box colored
-  by its mood; for films, every viewing (cinema visits as tickets); my notes and the title's mood mix
+- **Title pages:** poster, TMDB overview, cast and crew; for series, every season as a box colored
+  by its mood (the one in progress dashed); for films, every viewing (cinema visits as tickets); my notes and the title's mood mix
 - **Journal home page:** the last seven days with handwritten-style notes, this month's page
-  (counts, dominant mood, mood distribution) and the series I'm currently watching
-- **Fast logging:** TMDB search with posters; log a film or an episode with a date
-  (or "don't remember"), a mood, half-star ratings, a public note and a private note
-- **"Continue watching":** one tap opens the form on the next episode of each series I'm watching
+  (films, seasons, hours, dominant mood, mood distribution) and the series I'm currently watching
+- **Fast logging:** TMDB search with posters; log a film, or finish a season of a series, with a
+  date (or "don't remember"), a mood, half-star ratings, a public note and a private note
+- **"Continue watching":** one tap opens a series I'm watching, ready to finish its season or start
+  the next
 - **Cinema visits as tickets:** films seen at the cinema are drawn as ticket stubs
-- **Series tracking:** status (watching, completed, on hold, dropped), progress and an overall
-  rating; logging the final episode offers to close the series
+- **Season-based series tracking:** one form for the status (watching, completed, on hold,
+  dropped), the season in progress, the seasons finished and an overall rating; tap a season to
+  cycle it through "watching" and "finished", or mark the whole series watched at once. Seasons
+  finished together show up as one line ("1.–8. sezon")
+- **Watch time:** episode counts and runtimes come from TMDB, so finished seasons and films add up
+  to episodes and hours
 - **Moods page:** seven mood cards; pick one to see everything that left that feeling, the notes
   written with it, and the month and genre it showed up in most
 - **Watchlist:** films and series I want to watch, added from TMDB search, with a note on why
@@ -70,7 +76,7 @@ calls `updateTag("journal")`, so the home page is fast for visitors and up to da
 I log something.
 
 **Time zones on purpose.** "Today" for a new entry is worked out in the browser, and the
-journal's weeks and months use a fixed site time zone (Europe/Istanbul), so an episode logged
+journal's weeks and months use a fixed site time zone (Europe/Istanbul), so an entry logged
 after midnight never lands on the wrong day when the server runs in UTC.
 
 **Sessions refresh at the edge.** `src/proxy.ts` (Next.js 16's renamed middleware) refreshes the
@@ -80,9 +86,10 @@ Supabase session on every request and guards `/admin`; the admin page checks aga
 
 ```
 titles         TMDB cache: tmdb_id, type (movie/tv), title, poster_path, genres, runtime, year
-shows          per-series status (watching / completed / dropped / on_hold) and overall rating
-watch_entries  one row per viewing: movie or episode, watched_at (nullable), rating (movies only),
-               mood, public note, rewatch, cinema
+shows          per-series status (watching / completed / dropped / on_hold), the season in
+               progress (and when it began) and overall rating
+watch_entries  one row per viewing: a movie, or a finished season with the day it began;
+               watched_at (nullable), rating (movies only), mood, public note, rewatch, cinema
 private_notes  owner-only notes, one per entry
 ```
 
@@ -133,8 +140,8 @@ npm run lint
 ```
 
 - **Unit tests** (Vitest) cover the logic that has no database or framework code in it:
-  dates and time zones, form validation, the next-episode rule, and how the heatmap, archive and
-  moods page are built from entries.
+  dates and time zones, form validation, what the series form saves, and how the heatmap, stats,
+  archive and moods page are built from entries.
 - **Database security tests** run every migration on a real PostgreSQL (with a small stand-in for
   Supabase's `auth` schema) and check what visitors, the owner and other signed-in users can and
   can't do: private notes stay private, visitors can't write, nobody can edit someone else's log,

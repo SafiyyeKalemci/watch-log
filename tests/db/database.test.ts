@@ -281,16 +281,47 @@ describe.skipIf(!url)("database security", () => {
       expect(rows.at(-1)?.message).toBe("Test Film izlendi, listeden çıktı");
     });
 
-    it("records series status changes", async () => {
+    it("records a series being started, new seasons, finished seasons and status changes", async () => {
       const rows = await logged("authenticated", OWNER, async () => {
         const show = (
           await db.query("insert into titles (tmdb_id, type, title) values (88, 'tv', 'Reply 1988') returning id")
         ).rows[0].id;
-        await db.query("insert into shows (title_id) values ($1)", [show]);
-        await db.query("update shows set rating = 9 where title_id = $1", [show]); // not a status change
-        await db.query("update shows set status = 'completed' where title_id = $1", [show]);
+        await db.query("insert into shows (title_id, current_season) values ($1, 1)", [show]);
+        await db.query("update shows set rating = 9 where title_id = $1", [show]); // not logged
+        await db.query("insert into watch_entries (title_id, kind, season, mood) values ($1, 'season', 1, 'melancholy')", [
+          show,
+        ]);
+        await db.query("update shows set current_season = 2 where title_id = $1", [show]);
+        await db.query("update shows set status = 'completed', current_season = null where title_id = $1", [show]);
       });
-      expect(rows.map((r) => r.message)).toEqual(["Reply 1988 durumu: izliyorum → bitti"]);
+      expect(rows.map((r) => r.message)).toEqual([
+        "Reply 1988 izlenmeye başlandı (1. sezon)",
+        "Reply 1988 · 1. sezon bitti (hüzün)",
+        "Reply 1988 · 2. sezona başlandı",
+        "Reply 1988 durumu: izliyorum → bitti",
+      ]);
+    });
+
+    it("says 'started' when a series leaves the list because it was started", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        const show = (
+          await db.query("insert into titles (tmdb_id, type, title) values (77, 'tv', 'Mushishi') returning id")
+        ).rows[0].id;
+        await db.query("insert into watchlist (title_id) values ($1)", [show]);
+        await db.query("insert into shows (title_id, current_season) values ($1, 1)", [show]);
+        await db.query("delete from watchlist where title_id = $1", [show]);
+      });
+      expect(rows.at(-1)?.message).toBe("Mushishi izlenmeye başlandı, listeden çıktı");
+    });
+
+    it("says 'added' for a series logged as already finished", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        const show = (
+          await db.query("insert into titles (tmdb_id, type, title) values (66, 'tv', 'Kuzey Güney') returning id")
+        ).rows[0].id;
+        await db.query("insert into shows (title_id, status) values ($1, 'completed')", [show]);
+      });
+      expect(rows.map((r) => r.message)).toEqual(["Kuzey Güney eklendi (bitti)"]);
     });
 
     it("records suggestions sent by visitors, but not read/unread", async () => {
@@ -340,23 +371,40 @@ describe.skipIf(!url)("database security", () => {
 
   describe("data rules", () => {
     const insert = (values: string) =>
-      errorCode(`insert into watch_entries (user_id, title_id, kind, season, episode, rating, mood, at_cinema, cinema_name)
+      errorCode(`insert into watch_entries (user_id, title_id, kind, season, started_at, watched_at, rating, mood, at_cinema, cinema_name)
                  values ('${OWNER}', ${titleId}, ${values})`);
 
-    it("accepts a valid episode and a valid cinema visit", async () => {
+    it("accepts a valid season and a valid cinema visit", async () => {
       await db.query("begin");
-      expect(await insert("'episode', 1, 2, null, 'joy', false, null")).toBeUndefined();
-      expect(await insert("'movie', null, null, 9, null, true, 'Salon 4'")).toBeUndefined();
+      expect(await insert("'season', 1, '2026-11-01', '2026-11-20', null, 'joy', false, null")).toBeUndefined();
+      expect(await insert("'movie', null, null, null, 9, null, true, 'Salon 4'")).toBeUndefined();
       await db.query("rollback");
     });
 
     it("rejects entries that break the rules", async () => {
-      expect(await insert("'episode', 1, 2, 8, null, false, null")).toBe(CHECK_VIOLATION); // episodes have no rating
-      expect(await insert("'movie', 1, 2, null, null, false, null")).toBe(CHECK_VIOLATION); // films have no season
-      expect(await insert("'episode', null, null, null, null, false, null")).toBe(CHECK_VIOLATION); // episode needs numbers
-      expect(await insert("'movie', null, null, 11, null, false, null")).toBe(CHECK_VIOLATION); // rating is 1-10
-      expect(await insert("'movie', null, null, null, 'angry', false, null")).toBe(CHECK_VIOLATION); // unknown mood
-      expect(await insert("'movie', null, null, null, null, false, 'Salon 4'")).toBe(CHECK_VIOLATION); // cinema name needs at_cinema
+      expect(await insert("'season', 1, null, null, 8, null, false, null")).toBe(CHECK_VIOLATION); // seasons have no rating
+      expect(await insert("'season', null, null, null, null, null, false, null")).toBe(CHECK_VIOLATION); // season needs a number
+      expect(await insert("'season', 0, null, null, null, null, false, null")).toBe(CHECK_VIOLATION); // seasons start at 1
+      expect(await insert("'season', 1, '2026-11-20', '2026-11-01', null, null, false, null")).toBe(CHECK_VIOLATION); // ends before it starts
+      expect(await insert("'episode', 1, null, null, null, null, false, null")).toBe(CHECK_VIOLATION); // episodes are gone
+      expect(await insert("'movie', 1, null, null, null, null, false, null")).toBe(CHECK_VIOLATION); // films have no season
+      expect(await insert("'movie', null, '2026-11-01', null, null, null, false, null")).toBe(CHECK_VIOLATION); // nor a start day
+      expect(await insert("'movie', null, null, null, 11, null, false, null")).toBe(CHECK_VIOLATION); // rating is 1-10
+      expect(await insert("'movie', null, null, null, null, 'angry', false, null")).toBe(CHECK_VIOLATION); // unknown mood
+      expect(await insert("'movie', null, null, null, null, null, false, 'Salon 4'")).toBe(CHECK_VIOLATION); // cinema name needs at_cinema
+    });
+
+    it("lets a season be finished only once, unless it is a rewatch", async () => {
+      await db.query("begin");
+      try {
+        expect(await insert("'season', 2, null, null, null, null, false, null")).toBeUndefined();
+        await db.query(
+          `insert into watch_entries (user_id, title_id, kind, season, is_rewatch) values ('${OWNER}', ${titleId}, 'season', 2, true)`,
+        );
+        expect(await insert("'season', 2, null, null, null, null, false, null")).toBe("23505");
+      } finally {
+        await db.query("rollback");
+      }
     });
   });
 });

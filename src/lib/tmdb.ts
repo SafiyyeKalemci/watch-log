@@ -21,10 +21,9 @@ export type SearchResult = {
   posterPath: string | null;
 };
 
-import type { Season } from "./episodes";
+import { seasonMinutes, type Season } from "./seasons";
 
-export type { Season } from "./episodes";
-export { nextEpisode } from "./episodes";
+export type { Season } from "./seasons";
 
 export type TitleDetails = SearchResult & {
   genres: string[];
@@ -126,6 +125,18 @@ export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<
         : [],
     createdBy: (raw.created_by ?? []).map((c) => c.name),
   };
+}
+
+export type SeasonLength = { episodes: number; minutes: number | null };
+
+/** How many episodes a season has and how long it takes to watch */
+export async function getSeasonLength(tmdbId: number, season: number): Promise<SeasonLength> {
+  "use cache";
+  cacheLife("days");
+
+  const raw = await tmdb<{ episodes?: { runtime?: number | null }[] }>(`/tv/${tmdbId}/season/${season}`);
+  const episodes = raw.episodes ?? [];
+  return { episodes: episodes.length, minutes: seasonMinutes(episodes.map((e) => e.runtime)) };
 }
 
 /** Directors and the first few cast members */

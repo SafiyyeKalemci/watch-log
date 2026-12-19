@@ -5,12 +5,11 @@ import { redirect } from "next/navigation";
 import { JOURNAL_TAG } from "@/lib/data/journal";
 import * as field from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
-import { getTitleDetails } from "@/lib/tmdb";
 import { logError } from "@/lib/log";
 
 export type EditState = { error: string | null };
 
-type ExistingEntry = { id: number; titles: { type: "movie" | "tv"; tmdb_id: number } };
+type ExistingEntry = { id: number; titles: { type: "movie" | "tv" } };
 
 export async function updateEntry(_prev: EditState, formData: FormData): Promise<EditState> {
   const supabase = await createClient();
@@ -23,7 +22,7 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
   // The title type comes from the database, not from the form
   const { data, error: readError } = await supabase
     .from("watch_entries")
-    .select("id, titles(type, tmdb_id)")
+    .select("id, titles(type)")
     .eq("id", id)
     .maybeSingle();
   if (readError || !data) return { error: "Kayıt bulunamadı." };
@@ -49,20 +48,14 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
     changes.at_cinema = atCinema;
     changes.cinema_name = atCinema ? field.text(formData, "cinema_name", 80) : null;
   } else {
-    const season = field.int(formData, "season");
-    const episode = field.int(formData, "episode");
-    try {
-      const { seasons } = await getTitleDetails("tv", existing.titles.tmdb_id);
-      const seasonInfo = seasons.find((s) => s.number === season);
-      if (!seasonInfo || !episode || episode < 1 || episode > seasonInfo.episodeCount) {
-        return { error: "Sezon ya da bölüm numarası bu diziye uymuyor." };
-      }
-    } catch (error) {
-      logError("entries", error);
-      return { error: "TMDB'ye ulaşılamadı, biraz sonra tekrar dene." };
+    // A season keeps its number; only the day it began can change
+    const startedAt = field.date(formData, "started_at");
+    if (startedAt === false) return { error: "Başlama tarihi geçersiz." };
+    if (startedAt && watchedAt && startedAt > watchedAt) {
+      return { error: "Sezon bittiği günden sonra başlamış olamaz." };
     }
-    changes.season = season;
-    changes.episode = episode;
+    changes.started_at = startedAt;
+    delete changes.is_rewatch;
   }
 
   const { error } = await supabase.from("watch_entries").update(changes).eq("id", id);

@@ -11,9 +11,8 @@ function row(titles: MoodRow["titles"], watched_at: string | null, mood: MoodKey
   return {
     id,
     title_id: titles.id,
-    kind: titles.type === "tv" ? "episode" : "movie",
-    season: titles.type === "tv" ? 1 : null,
-    episode: titles.type === "tv" ? id : null,
+    kind: titles.type === "tv" ? "season" : "movie",
+    season: titles.type === "tv" ? id : null,
     watched_at,
     mood,
     note,
@@ -52,7 +51,7 @@ describe("buildMoods", () => {
 
   it("keeps the newest notes written with the mood", () => {
     expect(of("melancholy").notes.map((n) => n.note)).toEqual(["aile sahneleri yine ağlattı"]);
-    expect(of("melancholy").notes[0].label).toBe("Reply 1988 · 1×1");
+    expect(of("melancholy").notes[0].label).toBe("Reply 1988 · 1. sezon");
   });
 
   it("finds the month and genre the mood shows up in most", () => {

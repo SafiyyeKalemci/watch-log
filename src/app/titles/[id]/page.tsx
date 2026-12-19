@@ -12,7 +12,7 @@ import { longDate } from "@/lib/dates";
 import { shortDate } from "@/lib/format";
 import { getMood, MOODS } from "@/lib/moods";
 import { statusLabel } from "@/lib/show-status";
-import type { Season } from "@/lib/tmdb";
+import { seasonStates, type Season } from "@/lib/seasons";
 import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Yapım · watch-log" };
@@ -51,7 +51,11 @@ async function TitleView({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-wrap items-start gap-7">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-7">
           {isTv ? (
-            <Episodes seasons={page.details?.seasons ?? []} entries={page.entries} />
+            <Seasons
+              seasons={page.details?.seasons ?? []}
+              entries={page.entries}
+              current={page.show?.status === "completed" ? null : (page.show?.current_season ?? null)}
+            />
           ) : (
             <FilmHistory page={page} />
           )}
@@ -65,7 +69,7 @@ async function TitleView({ params }: { params: Promise<{ id: string }> }) {
                   return (
                     <li key={e.id} className="flex items-baseline gap-4 py-2.5">
                       <span className="w-28 shrink-0 text-sm font-bold" style={{ color: mood?.fg ?? "#625C6E" }}>
-                        {e.kind === "episode" ? `${e.season}×${e.episode} · ` : ""}
+                        {e.kind === "season" ? `${e.season}. sezon · ` : ""}
                         {shortDate(e.watched_at)}
                       </span>
                       <span className="font-hand text-2xl" style={{ color: mood?.fg ?? "#625C6E" }}>
@@ -94,15 +98,18 @@ function Hero({ page }: { page: TitlePageData }) {
   const isTv = page.type === "tv";
   const d = page.details;
   const latestRating = page.entries.find((e) => e.rating)?.rating ?? null;
-  const watchedEpisodes = new Set(page.entries.map((e) => `${e.season}x${e.episode}`)).size;
-  const totalEpisodes = d?.seasons.reduce((sum, s) => sum + s.episodeCount, 0) ?? null;
+  const finishedSeasons = new Set(page.entries.filter((e) => e.kind === "season").map((e) => e.season)).size;
+  const current = page.show?.status === "watching" ? page.show.current_season : null;
   const firstDated = [...page.entries].reverse().find((e) => e.watched_at)?.watched_at ?? null;
   const makers = isTv ? d?.createdBy ?? [] : page.credits?.directors ?? [];
 
   const facts: { label: string; value: React.ReactNode }[] = isTv
     ? [
-        { label: "Durum", value: page.show ? statusLabel(page.show.status) : "—" },
-        { label: "İlerleme", value: `${watchedEpisodes}${totalEpisodes ? ` / ${totalEpisodes}` : ""} bölüm` },
+        {
+          label: "Durum",
+          value: page.show ? `${statusLabel(page.show.status)}${current ? ` · ${current}. sezon` : ""}` : "—",
+        },
+        { label: "İlerleme", value: `${finishedSeasons}${d ? ` / ${d.seasons.length}` : ""} sezon` },
         { label: "Başladım", value: page.show?.started_at ? shortDate(page.show.started_at) : "—" },
         {
           label: "Genel puan",
@@ -164,55 +171,55 @@ function Hero({ page }: { page: TitlePageData }) {
   );
 }
 
-/** Every episode as a box, colored by the mood of its latest viewing */
-function Episodes({ seasons, entries }: { seasons: Season[]; entries: TitleEntry[] }) {
-  const latest = new Map<string, TitleEntry>();
-  for (const e of entries) {
-    const key = `${e.season}x${e.episode}`;
-    if (!latest.has(key)) latest.set(key, e); // entries are newest first
-  }
+/** Every season as a box, colored by the mood it left; the one I'm on is dashed */
+function Seasons({ seasons, entries, current }: { seasons: Season[]; entries: TitleEntry[]; current: number | null }) {
+  // Entries are newest first, so the first one seen is the latest finish
+  const finished = new Map<number, TitleEntry>();
+  for (const e of entries) if (e.kind === "season" && e.season && !finished.has(e.season)) finished.set(e.season, e);
 
   return (
     <section className="rounded-2xl border border-line bg-paper px-6 py-6 sm:px-8">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-serif text-2xl">Bölümlerim</h2>
-        <span className="text-sm text-ink-soft">her kutu bir bölüm · rengi bıraktığı duygu</span>
+        <h2 className="font-serif text-2xl">Sezonlarım</h2>
+        <span className="text-sm text-ink-soft">her kutu bir sezon · rengi bıraktığı duygu</span>
       </div>
       {seasons.length === 0 ? (
         <p className="text-ink-soft">Sezon bilgisi şu an alınamadı.</p>
       ) : (
-        <div className="flex flex-col gap-5">
-          {seasons.map((season) => (
-            <div key={season.number}>
-              <h3 className="mb-2 text-sm font-bold text-ink-soft">{season.number}. sezon</h3>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2">
-                {Array.from({ length: season.episodeCount }, (_, i) => i + 1).map((ep) => {
-                  const e = latest.get(`${season.number}x${ep}`);
-                  const mood = getMood(e?.mood);
-                  const label = e
-                    ? `${ep}. bölüm · ${shortDate(e.watched_at)}${mood ? ` · ${mood.label}` : ""}${e.note ? ` · ${e.note}` : ""}`
-                    : `${ep}. bölüm · izlenmedi`;
-                  return (
-                    <li
-                      key={ep}
-                      title={label}
-                      aria-label={label}
-                      className="flex h-14 flex-col justify-between rounded-lg px-2 py-1.5"
-                      style={
-                        e
-                          ? { background: mood?.bg ?? "#D9CFBE", color: mood?.fg ?? "#3E3A4F" }
-                          : { border: "1.5px dashed #D9CFBE", color: "#8C8696" }
-                      }
-                    >
-                      <span className="text-[13px] font-bold">B{ep}</span>
-                      {e && <span className="text-[11px] font-semibold">{shortDate(e.watched_at)}</span>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-3">
+          {seasonStates(seasons, [...finished.keys()], current).map((s) => {
+            const e = finished.get(s.number);
+            const mood = getMood(e?.mood);
+            const label =
+              s.state === "done"
+                ? `${s.number}. sezon · ${e?.watched_at ? `${shortDate(e.watched_at)} bitti` : "bitti"}${mood ? ` · ${mood.label}` : ""}${e?.note ? ` · ${e.note}` : ""}`
+                : s.state === "current"
+                  ? `${s.number}. sezon · şu an izliyorum`
+                  : `${s.number}. sezon · izlenmedi`;
+            return (
+              <li
+                key={s.number}
+                title={label}
+                aria-label={label}
+                className="flex h-20 flex-col justify-between rounded-xl px-3 py-2"
+                style={
+                  s.state === "done"
+                    ? { background: mood?.bg ?? "#D9CFBE", color: mood?.fg ?? "#3E3A4F" }
+                    : s.state === "current"
+                      ? { border: "2px dashed #3E3A4F", color: "#3E3A4F" }
+                      : { border: "1.5px dashed #D9CFBE", color: "#8C8696" }
+                }
+              >
+                <span className="font-serif text-lg leading-none">{s.number}. sezon</span>
+                <span className="text-[11px] font-semibold">
+                  {s.episodeCount} bölüm
+                  {s.state === "done" && e?.watched_at ? ` · ${shortDate(e.watched_at)}` : ""}
+                  {s.state === "current" ? " · izliyorum" : ""}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

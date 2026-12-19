@@ -6,7 +6,7 @@ import { MoodChip } from "@/components/mood-chip";
 import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
 import { Ticket } from "@/components/ticket";
-import { getShows } from "@/lib/data/shows";
+import { getShows, type ShowSummary } from "@/lib/data/shows";
 import { shortDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log";
@@ -15,9 +15,8 @@ export const metadata: Metadata = { title: "Yönetim · watch-log" };
 
 type RecentEntry = {
   id: number;
-  kind: "movie" | "episode";
+  kind: "movie" | "season";
   season: number | null;
-  episode: number | null;
   watched_at: string | null;
   rating: number | null;
   mood: string | null;
@@ -48,7 +47,7 @@ export default function AdminPage() {
   );
 }
 
-/** One card per series I'm watching, straight to its next episode */
+/** One card per series I'm watching; tap to update its seasons */
 async function ContinueWatching() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -71,19 +70,13 @@ async function ContinueWatching() {
         {shows.map((s) => (
           <li key={s.titleId} className="shrink-0">
             <Link
-              href={s.next ? `/admin/new?type=tv&id=${s.tmdbId}` : `/admin/shows/${s.titleId}`}
+              href={`/admin/new?type=tv&id=${s.tmdbId}`}
               className="flex w-72 items-center gap-3 rounded-xl border border-line bg-card p-3 hover:border-ink-soft"
             >
               <Poster path={s.posterPath} title={s.title} width={46} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{s.title}</span>
-                {s.next ? (
-                  <span className="block text-sm text-ink-soft">
-                    sıradaki: {s.next.season}. sezon {s.next.episode}. bölüm
-                  </span>
-                ) : (
-                  <span className="block text-sm text-rose-ink">son bölüme geldin, durumu güncelle</span>
-                )}
+                <span className="block text-sm text-ink-soft">{progressLine(s)}</span>
               </span>
               <span aria-hidden className="text-xl text-ink-soft">+</span>
             </Link>
@@ -94,11 +87,17 @@ async function ContinueWatching() {
   );
 }
 
+/** "3. sezondasın · 2 / 5 sezon bitti" */
+function progressLine(s: ShowSummary): string {
+  const done = `${s.finishedSeasons.length}${s.seasons ? ` / ${s.seasons.length}` : ""} sezon bitti`;
+  return s.currentSeason ? `${s.currentSeason}. sezondasın · ${done}` : `sezon arası · ${done}`;
+}
+
 async function RecentEntries() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("watch_entries")
-    .select("id, kind, season, episode, watched_at, rating, mood, note, at_cinema, cinema_name, titles(title, poster_path)")
+    .select("id, kind, season, watched_at, rating, mood, note, at_cinema, cinema_name, titles(title, poster_path)")
     .order("created_at", { ascending: false })
     .limit(15);
 
@@ -137,7 +136,7 @@ function PlainEntry({ entry: e }: { entry: RecentEntry }) {
         <p className="flex flex-wrap items-center gap-x-3">
           <span className="font-bold">{e.titles.title}</span>
           <span className="text-sm text-ink-soft">
-            {e.kind === "episode" ? `${e.season}. sezon · ${e.episode}. bölüm` : "film"}
+            {e.kind === "season" ? `${e.season}. sezon bitti` : "film"}
           </span>
           {e.rating && <Stars rating={e.rating} />}
         </p>

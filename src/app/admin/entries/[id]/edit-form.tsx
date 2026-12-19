@@ -6,14 +6,13 @@ import { MoodPicker } from "@/components/mood-picker";
 import { Poster } from "@/components/poster";
 import { StarPicker } from "@/components/star-picker";
 import type { MoodKey } from "@/lib/moods";
-import type { Season } from "@/lib/tmdb";
 import { deleteEntry, updateEntry, type EditState } from "../actions";
 
 export type EditableEntry = {
   id: number;
-  kind: "movie" | "episode";
+  kind: "movie" | "season";
   season: number | null;
-  episode: number | null;
+  started_at: string | null;
   watched_at: string | null;
   rating: number | null;
   mood: MoodKey | null;
@@ -30,7 +29,7 @@ const initialState: EditState = { error: null };
 const inputClass =
   "h-11 rounded-xl border border-line bg-card px-3 outline-none focus:border-ink-soft focus:ring-2 focus:ring-[#D6C8EE]";
 
-export function EditEntryForm({ entry, seasons }: { entry: EditableEntry; seasons: Season[] }) {
+export function EditEntryForm({ entry }: { entry: EditableEntry }) {
   const [state, formAction, pending] = useActionState(updateEntry, initialState);
   const [mood, setMood] = useState<MoodKey | null>(entry.mood);
   const [unknownDate, setUnknownDate] = useState(entry.watched_at === null);
@@ -47,37 +46,26 @@ export function EditEntryForm({ entry, seasons }: { entry: EditableEntry; season
           <div className="min-w-0">
             <p className="truncate font-bold">{entry.titles.title}</p>
             <p className="text-sm text-ink-soft">
-              {isTv ? "Dizi" : "Film"}
+              {isTv ? `${entry.season}. sezon` : "Film"}
               {entry.titles.year ? ` · ${entry.titles.year}` : ""}
             </p>
           </div>
         </div>
 
         {isTv && (
-          <div className="flex gap-3">
-            <label className="flex flex-1 flex-col gap-1.5 text-sm font-bold">
-              Sezon
-              {seasons.length > 0 ? (
-                <select name="season" defaultValue={entry.season ?? undefined} className={inputClass}>
-                  {seasons.map((s) => (
-                    <option key={s.number} value={s.number}>
-                      {s.number}. sezon ({s.episodeCount} bölüm)
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input name="season" type="number" min={1} defaultValue={entry.season ?? 1} className={inputClass} />
-              )}
-            </label>
-            <label className="flex flex-1 flex-col gap-1.5 text-sm font-bold">
-              Bölüm
-              <input name="episode" type="number" min={1} defaultValue={entry.episode ?? 1} className={inputClass} />
-            </label>
-          </div>
+          <label className="flex flex-col gap-1.5 text-sm font-bold">
+            Başladığın gün <span className="font-normal text-ink-soft">(isteğe bağlı)</span>
+            <input
+              type="date"
+              name="started_at"
+              defaultValue={entry.started_at ?? ""}
+              className={`${inputClass} w-fit font-normal`}
+            />
+          </label>
         )}
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-bold">Ne zaman?</legend>
+          <legend className="mb-2 text-sm font-bold">{isTv ? "Bitirdiğin gün" : "Ne zaman?"}</legend>
           <input
             type="date"
             name="watched_at"
@@ -157,15 +145,17 @@ export function EditEntryForm({ entry, seasons }: { entry: EditableEntry; season
           />
         </div>
 
-        <label className="flex items-center gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="is_rewatch"
-            defaultChecked={entry.is_rewatch}
-            className="h-5 w-5 accent-[#3E3A4F]"
-          />
-          Daha önce izlemiştim (tekrar izleme)
-        </label>
+        {!isTv && (
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              name="is_rewatch"
+              defaultChecked={entry.is_rewatch}
+              className="h-5 w-5 accent-[#3E3A4F]"
+            />
+            Daha önce izlemiştim (tekrar izleme)
+          </label>
+        )}
 
         {state.error && (
           <p role="alert" className="font-hand text-xl text-rose-ink">

@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { HeatDay, HeatWeek } from "@/lib/journal-build";
 import { longDate } from "@/lib/dates";
 import { getMood, MOODS } from "@/lib/moods";
+import { seasonsLabel } from "@/lib/seasons";
 import { MoodChip } from "./mood-chip";
 import { Poster } from "./poster";
 import { Stars } from "./stars";
@@ -124,7 +125,7 @@ function DayPanel({ day }: { day: HeatDay }) {
                     <span className="flex flex-wrap items-center gap-x-3">
                       <span className="font-bold">{e.title}</span>
                       <span className="text-sm text-ink-soft">
-                        {e.kind === "episode" ? `${e.season}. sezon · ${e.episode}. bölüm` : e.atCinema ? "sinemada" : "film"}
+                        {e.kind === "season" ? `${seasonsLabel(e.seasons)} bitti` : e.atCinema ? "sinemada" : "film"}
                       </span>
                       {e.rating && <Stars rating={e.rating} />}
                     </span>

@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { getTitleDetails, type Season } from "@/lib/tmdb";
 import { EditEntryForm, type EditableEntry } from "./edit-form";
-import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Kaydı düzenle · watch-log" };
 
@@ -35,7 +33,7 @@ async function EditEntry({ params }: { params: Promise<{ id: string }> }) {
   const { data } = await supabase
     .from("watch_entries")
     .select(
-      "id, kind, season, episode, watched_at, rating, mood, note, is_rewatch, at_cinema, cinema_name, titles(type, tmdb_id, title, poster_path, year), private_notes(note)",
+      "id, kind, season, started_at, watched_at, rating, mood, note, is_rewatch, at_cinema, cinema_name, titles(type, tmdb_id, title, poster_path, year), private_notes(note)",
     )
     .eq("id", entryId)
     .maybeSingle();
@@ -45,14 +43,5 @@ async function EditEntry({ params }: { params: Promise<{ id: string }> }) {
   const note = Array.isArray(row.private_notes) ? row.private_notes[0] : row.private_notes;
   const entry: EditableEntry = { ...row, privateNote: note?.note ?? null };
 
-  let seasons: Season[] = [];
-  if (entry.titles.type === "tv") {
-    try {
-      seasons = (await getTitleDetails("tv", entry.titles.tmdb_id)).seasons;
-    } catch (error) {
-      logError("entries", error);
-    }
-  }
-
-  return <EditEntryForm entry={entry} seasons={seasons} />;
+  return <EditEntryForm entry={entry} />;
 }

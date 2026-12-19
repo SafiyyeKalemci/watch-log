@@ -36,7 +36,7 @@ async function ShowList() {
     return <p className="font-hand text-xl text-rose-ink">Diziler yüklenemedi.</p>;
   }
   if (shows.length === 0) {
-    return <p className="font-hand text-2xl text-ink-soft">bir dizinin ilk bölümünü eklediğinde burada görünecek</p>;
+    return <p className="font-hand text-2xl text-ink-soft">bir diziye başladığında burada görünecek</p>;
   }
 
   return (
@@ -51,22 +51,23 @@ async function ShowList() {
               {group.map((s) => (
                 <li key={s.titleId}>
                   <Link
-                    href={`/admin/shows/${s.titleId}`}
+                    href={`/admin/new?type=tv&id=${s.tmdbId}`}
                     className="flex items-center gap-4 rounded-xl p-2 hover:bg-card/70"
                   >
                     <Poster path={s.posterPath} title={s.title} width={40} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{s.title}</span>
                       <span className="block text-sm text-ink-soft">
-                        {s.watchedEpisodes}
-                        {s.totalEpisodes ? ` / ${s.totalEpisodes}` : ""} bölüm
+                        {s.finishedSeasons.length}
+                        {s.seasons ? ` / ${s.seasons.length}` : ""} sezon bitti
+                        {s.currentSeason ? ` · ${s.currentSeason}. sezondasın` : ""}
                       </span>
                     </span>
-                    {s.totalEpisodes ? (
+                    {s.seasons?.length ? (
                       <span aria-hidden className="hidden h-2 w-24 overflow-hidden rounded-full bg-line sm:block">
                         <span
                           className="block h-full rounded-full bg-[#7FA7D3]"
-                          style={{ width: `${Math.min(100, (s.watchedEpisodes / s.totalEpisodes) * 100)}%` }}
+                          style={{ width: `${Math.min(100, (s.finishedSeasons.length / s.seasons.length) * 100)}%` }}
                         />
                       </span>
                     ) : null}

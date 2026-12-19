@@ -4,10 +4,15 @@ import { SITE_TIMEZONE } from "@/lib/config";
 import { todayIn } from "@/lib/dates";
 import { buildJournal, heatmapStart, type Journal, type JournalEntry } from "@/lib/journal-build";
 import { createPublicClient } from "@/lib/supabase/public";
+import { withLengths } from "./lengths";
 import { getShows, type ShowSummary } from "./shows";
 import { logError } from "@/lib/log";
 
-export type { DayEntry, HeatDay, HeatWeek, Journal, JournalEntry, MoodCount } from "@/lib/journal-build";
+export type { DayEntry, HeatDay, HeatWeek, Journal, JournalEntry, JournalItem, MoodCount } from "@/lib/journal-build";
+
+type Row = Omit<JournalEntry, "episodes" | "minutes" | "titles"> & {
+  titles: JournalEntry["titles"] & { tmdb_id: number; runtime: number | null };
+};
 
 /** Tag on every cached public read; server actions refresh it after a write */
 export const JOURNAL_TAG = "journal";
@@ -26,7 +31,7 @@ export async function getJournal(): Promise<Journal> {
   const { data, error } = await supabase
     .from("watch_entries")
     .select(
-      "id, title_id, kind, season, episode, watched_at, rating, mood, note, at_cinema, cinema_name, created_at, titles(title, poster_path)",
+      "id, title_id, kind, season, watched_at, rating, mood, note, at_cinema, cinema_name, created_at, titles(title, poster_path, tmdb_id, runtime)",
     )
     .gte("watched_at", heatmapStart(today))
     .lte("watched_at", today)
@@ -41,5 +46,6 @@ export async function getJournal(): Promise<Journal> {
     logError("journal", err);
   }
 
-  return buildJournal((data ?? []) as unknown as JournalEntry[], today, watching);
+  const entries = await withLengths((data ?? []) as unknown as Row[]);
+  return buildJournal(entries, today, watching);
 }

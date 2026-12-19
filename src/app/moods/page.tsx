@@ -155,7 +155,7 @@ function MoodPanel({ summary: s }: { summary: MoodSummary }) {
                   <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug">{t.title}</p>
                   <p className="text-xs text-ink-soft">
                     {t.type === "tv"
-                      ? `${t.count} / ${t.total} bölüm`
+                      ? `${t.count} / ${t.total} sezon`
                       : t.count > 1
                         ? `${t.count} izleyişte`
                         : t.year ?? "film"}

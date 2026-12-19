@@ -8,9 +8,9 @@ import { logError } from "@/lib/log";
 
 export type TitleEntry = {
   id: number;
-  kind: "movie" | "episode";
+  kind: "movie" | "season";
   season: number | null;
-  episode: number | null;
+  started_at: string | null;
   watched_at: string | null;
   rating: number | null;
   mood: MoodKey | null;
@@ -36,7 +36,13 @@ export type TitlePageData = {
   credits: Credits | null;
   /** Newest first; undated entries last */
   entries: TitleEntry[];
-  show: { status: string; rating: number | null; started_at: string | null; finished_at: string | null } | null;
+  show: {
+    status: string;
+    rating: number | null;
+    started_at: string | null;
+    finished_at: string | null;
+    current_season: number | null;
+  } | null;
 };
 
 /** One title and my whole history with it, read as a visitor and cached */
@@ -57,12 +63,12 @@ export async function getTitlePage(id: number): Promise<TitlePageData | null> {
   const [entriesResult, showResult] = await Promise.all([
     supabase
       .from("watch_entries")
-      .select("id, kind, season, episode, watched_at, rating, mood, note, at_cinema, cinema_name, is_rewatch, created_at")
+      .select("id, kind, season, started_at, watched_at, rating, mood, note, at_cinema, cinema_name, is_rewatch, created_at")
       .eq("title_id", id)
       .order("watched_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false }),
     title.type === "tv"
-      ? supabase.from("shows").select("status, rating, started_at, finished_at").eq("title_id", id).maybeSingle()
+      ? supabase.from("shows").select("status, rating, started_at, finished_at, current_season").eq("title_id", id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
   if (entriesResult.error) throw entriesResult.error;

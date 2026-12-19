@@ -22,13 +22,24 @@ const rows: ArchiveRow[] = [
   { title_id: 1, watched_at: "2026-12-01", rating: 8, mood: "uncanny", created_at: "2026-12-01T21:00:00Z", titles: film },
 ];
 
-const items = buildArchive(rows, new Map([[2, 9]]));
+const started = { id: 4, type: "tv" as const, title: "Mushishi", year: 2005, poster_path: null };
+
+const items = buildArchive(rows, [
+  { title_id: 2, status: "watching", rating: 9, current_season: 2, started_at: "2026-11-01", titles: series },
+  { title_id: 4, status: "on_hold", rating: null, current_season: 1, started_at: "2026-10-05", titles: started },
+]);
 const byId = (id: number) => items.find((i) => i.id === id)!;
 
 describe("buildArchive", () => {
   it("makes one item per title", () => {
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(4);
     expect(byId(2).entryCount).toBe(3);
+  });
+
+  it("includes a series I started but haven't finished a season of, with its status", () => {
+    expect(byId(4)).toMatchObject({ entryCount: 0, status: "on_hold", currentSeason: 1, lastActivity: "2026-10-05" });
+    expect(byId(2)).toMatchObject({ status: "watching", currentSeason: 2 });
+    expect(byId(1).status).toBeNull();
   });
 
   it("uses the latest rating for films and the overall rating for series", () => {
@@ -85,12 +96,13 @@ describe("filters", () => {
 
   it("sorts by recent, rating and Turkish title order", () => {
     const base = readFilters({});
-    expect(applyFilters(items, base).map((i) => i.id)).toEqual([2, 1, 3]);
-    expect(applyFilters(items, { ...base, sort: "rating" }).map((i) => i.id)).toEqual([2, 1, 3]);
+    expect(applyFilters(items, base).map((i) => i.id)).toEqual([2, 1, 4, 3]);
+    expect(applyFilters(items, { ...base, sort: "rating" }).map((i) => i.id)).toEqual([2, 1, 3, 4]);
     // Turkish alphabet: Ç comes after C and before D, so "Çiçek" sorts before "Her Şey Ortada"
     expect(applyFilters(items, { ...base, sort: "title" }).map((i) => i.title)).toEqual([
       "Çiçek",
       "Her Şey Ortada",
+      "Mushishi",
       "Reply 1988",
     ]);
   });

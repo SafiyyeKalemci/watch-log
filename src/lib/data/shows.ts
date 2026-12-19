@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getTitleDetails, nextEpisode, type Season } from "@/lib/tmdb";
+import { getTitleDetails, type Season } from "@/lib/tmdb";
 import { logError } from "@/lib/log";
 
 // Works with the signed-in client and the public (visitor) client alike
@@ -13,12 +13,14 @@ export type ShowSummary = {
   posterPath: string | null;
   status: string;
   rating: number | null;
-  /** Distinct episodes logged */
-  watchedEpisodes: number;
+  /** The season I'm on (null when none is in progress) */
+  currentSeason: number | null;
+  currentSeasonStartedAt: string | null;
+  /** Seasons I've finished, ascending */
+  finishedSeasons: number[];
   /** From TMDB; null when TMDB is unreachable */
-  totalEpisodes: number | null;
-  next: { season: number; episode: number } | null;
-  /** When the series was last logged (for sorting) */
+  seasons: Season[] | null;
+  /** When the series last moved (for sorting) */
   lastActivity: string | null;
 };
 
@@ -26,19 +28,24 @@ type ShowRow = {
   title_id: number;
   status: string;
   rating: number | null;
+  current_season: number | null;
+  current_season_started_at: string | null;
+  started_at: string | null;
   titles: { tmdb_id: number; title: string; poster_path: string | null };
 };
 
-type EpisodeRow = { title_id: number; season: number; episode: number; created_at: string };
+type SeasonRow = { title_id: number; season: number; watched_at: string | null; created_at: string };
 
 /**
- * Every tracked series with its progress and next episode.
+ * Every tracked series with the seasons I've finished and the one I'm on.
  * TMDB lookups are cached, so this stays cheap.
  */
 export async function getShows(supabase: Supabase, status?: string): Promise<ShowSummary[]> {
   let query = supabase
     .from("shows")
-    .select("title_id, status, rating, titles(tmdb_id, title, poster_path)");
+    .select(
+      "title_id, status, rating, current_season, current_season_started_at, started_at, titles(tmdb_id, title, poster_path)",
+    );
   if (status) query = query.eq("status", status);
 
   const { data, error } = await query;
@@ -46,24 +53,20 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
   const shows = (data ?? []) as unknown as ShowRow[];
   if (shows.length === 0) return [];
 
-  const { data: episodeData, error: episodeError } = await supabase
+  const { data: seasonData, error: seasonError } = await supabase
     .from("watch_entries")
-    .select("title_id, season, episode, created_at")
-    .eq("kind", "episode")
-    .in("title_id", shows.map((s) => s.title_id))
-    .order("season", { ascending: false })
-    .order("episode", { ascending: false });
-  if (episodeError) throw episodeError;
-  const episodes = (episodeData ?? []) as EpisodeRow[];
+    .select("title_id, season, watched_at, created_at")
+    .eq("kind", "season")
+    .in("title_id", shows.map((s) => s.title_id));
+  if (seasonError) throw seasonError;
 
-  const furthest = new Map<number, { season: number; episode: number }>();
-  const distinct = new Map<number, Set<string>>();
+  const finished = new Map<number, Set<number>>();
   const latest = new Map<number, string>();
-  for (const e of episodes) {
-    if (!furthest.has(e.title_id)) furthest.set(e.title_id, { season: e.season, episode: e.episode });
-    if (!distinct.has(e.title_id)) distinct.set(e.title_id, new Set());
-    distinct.get(e.title_id)!.add(`${e.season}x${e.episode}`);
-    if ((latest.get(e.title_id) ?? "") < e.created_at) latest.set(e.title_id, e.created_at);
+  for (const e of (seasonData ?? []) as SeasonRow[]) {
+    if (!finished.has(e.title_id)) finished.set(e.title_id, new Set());
+    finished.get(e.title_id)!.add(e.season);
+    const when = e.watched_at ?? e.created_at.slice(0, 10);
+    if ((latest.get(e.title_id) ?? "") < when) latest.set(e.title_id, when);
   }
 
   const summaries = await Promise.all(
@@ -74,6 +77,10 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
       } catch (error) {
         logError("shows", error);
       }
+      const activity = [latest.get(s.title_id), s.current_season_started_at, s.started_at]
+        .filter((d): d is string => Boolean(d))
+        .sort()
+        .at(-1);
       return {
         titleId: s.title_id,
         tmdbId: s.titles.tmdb_id,
@@ -81,10 +88,11 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
         posterPath: s.titles.poster_path,
         status: s.status,
         rating: s.rating,
-        watchedEpisodes: distinct.get(s.title_id)?.size ?? 0,
-        totalEpisodes: seasons ? seasons.reduce((sum, x) => sum + x.episodeCount, 0) : null,
-        next: seasons ? nextEpisode(seasons, furthest.get(s.title_id) ?? null) : null,
-        lastActivity: latest.get(s.title_id) ?? null,
+        currentSeason: s.current_season,
+        currentSeasonStartedAt: s.current_season_started_at,
+        finishedSeasons: [...(finished.get(s.title_id) ?? [])].sort((a, b) => a - b),
+        seasons,
+        lastActivity: activity ?? null,
       };
     }),
   );

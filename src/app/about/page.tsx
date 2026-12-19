@@ -64,7 +64,7 @@ export default function AboutPage() {
           <section className="flex flex-col gap-4">
             <h2 className="font-serif text-2xl">Yedi duygu</h2>
             <p className="text-lg leading-relaxed">
-              Her film ya da bölüm bende bir duygu bırakıyor. Bu defterde
+              Her film ya da sezon bende bir duygu bırakıyor. Bu defterde
               puanların yanında o duyguyu da not ediyorum. Duygu haritası, ay
               sayfaları ve yapım sayfalarındaki renkler hep buradan geliyor.
             </p>
@@ -120,7 +120,7 @@ export default function AboutPage() {
   );
 }
 
-/** "şu ana kadar 23 film, 142 bölüm" */
+/** "şu ana kadar 23 film, 12 sezon (142 bölüm)" */
 async function Counter() {
   await connection();
   let counts;
@@ -130,10 +130,11 @@ async function Counter() {
     logError("about", error);
     return null;
   }
-  if (counts.films + counts.episodes === 0) return null;
+  if (counts.films + counts.seasons === 0) return null;
   return (
     <p className="mt-3 font-hand text-2xl text-ink-soft">
-      şu ana kadar {counts.films} film, {counts.episodes} bölüm
+      şu ana kadar {counts.films} film, {counts.seasons} sezon
+      {counts.episodes > 0 ? ` (${counts.episodes} bölüm)` : ""}
     </p>
   );
 }

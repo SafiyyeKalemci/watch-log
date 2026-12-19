@@ -6,6 +6,7 @@
 import { addDays, monthShort, weekdayIndex } from "./dates";
 import { shortDate } from "./format";
 import { getMood, MOODS, type MoodKey } from "./moods";
+import { groupSeasonEntries, seasonsLabel, type Grouped } from "./seasons";
 import type { ShowSummary } from "./data/shows";
 
 export const HEATMAP_WEEKS = 26;
@@ -13,9 +14,8 @@ export const HEATMAP_WEEKS = 26;
 export type JournalEntry = {
   id: number;
   title_id: number;
-  kind: "movie" | "episode";
+  kind: "movie" | "season";
   season: number | null;
-  episode: number | null;
   watched_at: string;
   rating: number | null;
   mood: MoodKey | null;
@@ -24,7 +24,14 @@ export type JournalEntry = {
   cinema_name: string | null;
   created_at: string;
   titles: { title: string; poster_path: string | null };
+  /** Episodes in a finished season (null for films or when TMDB is unknown) */
+  episodes: number | null;
+  /** Film runtime or a season's total runtime (null when unknown) */
+  minutes: number | null;
 };
+
+/** One line of the journal: a film, or seasons finished together */
+export type JournalItem = Grouped<JournalEntry>;
 
 /** What the day panel under the heatmap shows for one entry */
 export type DayEntry = {
@@ -32,9 +39,9 @@ export type DayEntry = {
   titleId: number;
   title: string;
   posterPath: string | null;
-  kind: "movie" | "episode";
-  season: number | null;
-  episode: number | null;
+  kind: "movie" | "season";
+  /** Finished seasons in this line (empty for films) */
+  seasons: number[];
   rating: number | null;
   mood: MoodKey | null;
   note: string | null;
@@ -59,11 +66,30 @@ export type Journal = {
   /** The day the heatmap opens on: today, or the latest day with an entry */
   selectedDay: string;
   heatmap: HeatWeek[];
-  stats: { days: number; episodes: number; films: number; longestStreak: number };
-  recent: JournalEntry[];
-  month: { name: string; episodes: number; films: number; days: number; moods: MoodCount[] };
+  stats: Totals & { days: number };
+  recent: JournalItem[];
+  month: Totals & { name: string; days: number; moods: MoodCount[] };
   watching: ShowSummary[];
 };
+
+export type Totals = {
+  films: number;
+  seasons: number;
+  episodes: number;
+  /** Rounded; films and seasons with an unknown runtime count as zero */
+  hours: number;
+};
+
+/** Films, finished seasons, their episodes and the time it all took */
+export function totals(entries: JournalEntry[]): Totals {
+  const minutes = entries.reduce((sum, e) => sum + (e.minutes ?? 0), 0);
+  return {
+    films: entries.filter((e) => e.kind === "movie").length,
+    seasons: entries.filter((e) => e.kind === "season").length,
+    episodes: entries.reduce((sum, e) => sum + (e.kind === "season" ? (e.episodes ?? 0) : 0), 0),
+    hours: Math.round(minutes / 60),
+  };
+}
 
 /** First day (a Monday) of the heatmap that ends with the week of `today` */
 export function heatmapStart(today: string): string {
@@ -78,19 +104,18 @@ export function countMoods(entries: { mood: MoodKey | null }[]): MoodCount[] {
     .sort((a, b) => b.count - a.count);
 }
 
-function entryLabel(e: JournalEntry): string {
-  return e.kind === "episode" ? `${e.titles.title} (${e.season}×${e.episode})` : e.titles.title;
+function itemLabel(e: JournalItem): string {
+  return e.kind === "season" ? `${e.titles.title} (${seasonsLabel(e.seasons)})` : e.titles.title;
 }
 
-function toDayEntry(e: JournalEntry): DayEntry {
+function toDayEntry(e: JournalItem): DayEntry {
   return {
     id: e.id,
     titleId: e.title_id,
     title: e.titles.title,
     posterPath: e.titles.poster_path,
     kind: e.kind,
-    season: e.season,
-    episode: e.episode,
+    seasons: e.seasons,
     rating: e.rating,
     mood: e.mood,
     note: e.note,
@@ -120,6 +145,7 @@ export function buildJournal(entries: JournalEntry[], today: string, watching: S
       const date = addDays(start, w * 7 + d);
       const dayEntries = byDay.get(date) ?? [];
       const mood = [...dayEntries].reverse().find((e) => e.mood)?.mood ?? null;
+      const items = groupSeasonEntries(dayEntries);
       days.push({
         date,
         state: date > today ? "future" : dayEntries.length === 0 ? "empty" : mood ? "mood" : "watched",
@@ -129,21 +155,13 @@ export function buildJournal(entries: JournalEntry[], today: string, watching: S
             ? shortDate(date)
             : dayEntries.length === 0
               ? `${shortDate(date)} · izlenmedi`
-              : `${shortDate(date)}${mood ? ` · ${getMood(mood)?.label}` : ""} · ${dayEntries.map(entryLabel).join(", ")}`,
-        entries: dayEntries.map(toDayEntry),
+              : `${shortDate(date)}${mood ? ` · ${getMood(mood)?.label}` : ""} · ${items.map(itemLabel).join(", ")}`,
+        entries: items.map(toDayEntry),
       });
     }
     const month = monthShort(days[0].date);
     heatmap.push({ label: month !== lastMonth ? month : "", days });
     lastMonth = month;
-  }
-
-  // Longest run of consecutive days with something watched
-  let longestStreak = 0;
-  let streak = 0;
-  for (let date = start; date <= today; date = addDays(date, 1)) {
-    streak = byDay.has(date) ? streak + 1 : 0;
-    longestStreak = Math.max(longestStreak, streak);
   }
 
   const monthEntries = entries.filter((e) => e.watched_at.startsWith(today.slice(0, 7)));
@@ -154,19 +172,13 @@ export function buildJournal(entries: JournalEntry[], today: string, watching: S
     today,
     selectedDay: byDay.has(today) || !latestDay ? today : latestDay,
     heatmap,
-    stats: {
-      days: byDay.size,
-      episodes: entries.filter((e) => e.kind === "episode").length,
-      films: entries.filter((e) => e.kind === "movie").length,
-      longestStreak,
-    },
-    recent: entries.filter((e) => e.watched_at >= weekAgo).reverse(),
+    stats: { ...totals(entries), days: byDay.size },
+    recent: groupSeasonEntries(entries.filter((e) => e.watched_at >= weekAgo).reverse()),
     month: {
       name: new Intl.DateTimeFormat("tr-TR", { month: "long", timeZone: "UTC" }).format(
         new Date(`${today}T00:00:00Z`),
       ),
-      episodes: monthEntries.filter((e) => e.kind === "episode").length,
-      films: monthEntries.filter((e) => e.kind === "movie").length,
+      ...totals(monthEntries),
       days: new Set(monthEntries.map((e) => e.watched_at)).size,
       moods: countMoods(monthEntries),
     },

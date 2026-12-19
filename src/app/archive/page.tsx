@@ -7,6 +7,7 @@ import { Stars } from "@/components/stars";
 import { applyFilters, archiveYears, hrefWith, isFiltered, readFilters } from "@/lib/archive-build";
 import { getArchive, type ArchiveItem } from "@/lib/data/archive";
 import { getMood, MOODS } from "@/lib/moods";
+import { statusLabel } from "@/lib/show-status";
 import { FilterSelect } from "./filter-select";
 import { logError } from "@/lib/log";
 
@@ -179,6 +180,12 @@ function ArchiveCard({ item }: { item: ArchiveItem }) {
         {item.type === "movie" ? "Film" : "Dizi"}
         {item.year ? ` · ${item.year}` : ""}
       </p>
+      {item.status && (
+        <p className="mt-1 w-fit rounded-full bg-desk px-2 py-0.5 text-[11px] font-bold text-ink-soft">
+          {statusLabel(item.status)}
+          {item.currentSeason ? ` · ${item.currentSeason}. sezon` : ""}
+        </p>
+      )}
       {item.rating && (
         <div className="mt-1">
           <Stars rating={item.rating} />
