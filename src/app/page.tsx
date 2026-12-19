@@ -77,9 +77,12 @@ async function JournalView() {
           </Link>
         </section>
 
-        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
-          <MonthPage month={journal.month} />
-          {journal.watching.length > 0 && <Watching shows={journal.watching} />}
+        {/* A narrow column beside the journal; on tablets it sits below it, its two cards side by side */}
+        <aside className="@container min-w-0 flex-[1_1_300px]">
+          <div className="grid items-start gap-5 @min-[560px]:grid-cols-2">
+            <MonthPage month={journal.month} />
+            {journal.watching.length > 0 && <Watching shows={journal.watching} />}
+          </div>
         </aside>
       </div>
     </>
@@ -113,6 +116,8 @@ function EntryRow({ entry: e }: { entry: JournalItem }) {
           ) : (
             e.rating && <Stars rating={e.rating} />
           )}
+          {/* Phones: the mood goes under the title instead of squeezing it */}
+          <MoodChip mood={e.mood} className="sm:hidden" />
         </p>
         {e.note && (
           <p className="truncate font-hand text-xl" style={{ color: mood?.fg ?? "#625C6E" }}>
@@ -120,7 +125,7 @@ function EntryRow({ entry: e }: { entry: JournalItem }) {
           </p>
         )}
       </div>
-      <MoodChip mood={e.mood} className="shrink-0" />
+      <MoodChip mood={e.mood} className="hidden shrink-0 sm:inline" />
     </div>
   );
 }

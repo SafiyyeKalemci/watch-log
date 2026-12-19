@@ -43,12 +43,18 @@ single episode wouldn't last either, so series are tracked a season at a time.
   written with it, and the month and genre it showed up in most
 - **Watchlist:** films and series I want to watch, added from TMDB search, with a note on why
   and a star to pin priorities; logging a title takes it off the list
+- **About page:** the story of the *seyir defteri*, the seven moods, how it's built and a live
+  counter of what's in the log
+- **Anonymous suggestions:** visitors can suggest something to watch or a change to the site,
+  guarded against spam by a hidden honeypot field, a minimum fill time and a database rate limit
+- **Activity log (owner only):** every entry, series status change, watchlist change and
+  suggestion, written by database triggers so nothing slips through; kept for six months
 - **Edit and delete** any entry, with a two-step delete
 - **Public journal, private pen:** anyone can read the log, only the owner can write;
   private notes never leave the database for visitors
 
 **Planned**
-- A mobile pass over every page, then going live on Vercel
+- A mobile and tablet pass over every page, then going live on Vercel
 - AI features: mood suggestions from notes, written monthly summaries, "left you feeling similar" recommendations
 
 ## Tech stack

@@ -126,7 +126,8 @@ function Hero({ page }: { page: TitlePageData }) {
     <section className="paper-dots relative flex flex-wrap gap-8 rounded-2xl border border-line p-6 sm:p-8">
       <span aria-hidden className="washi -top-2.5 left-14 w-28 -rotate-3 bg-[#9EC3EA]" />
       <div className="mx-auto shrink-0 -rotate-[1.5deg] sm:mx-0">
-        <Poster path={page.posterPath} title={page.title} width={200} />
+        {/* Smaller on phones, so the title is visible without scrolling */}
+        <Poster path={page.posterPath} title={page.title} width={200} className="h-auto w-[140px] sm:w-[200px]" />
       </div>
       <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
         <div>

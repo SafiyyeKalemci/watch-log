@@ -101,16 +101,20 @@ function Tabs({ active, month, year }: { active: "month" | "year"; month: string
 function Pager({ prev, next, children }: { prev: string | null; next: string | null; children: React.ReactNode }) {
   const arrow = (href: string | null, label: string, glyph: string) =>
     href ? (
-      <Link href={href} aria-label={label} className="rounded-full px-3 py-1 text-2xl text-ink-soft hover:bg-card">
+      <Link
+        href={href}
+        aria-label={label}
+        className="rounded-full px-2 py-1 text-2xl text-ink-soft hover:bg-card sm:px-3"
+      >
         {glyph}
       </Link>
     ) : (
-      <span aria-hidden className="px-3 py-1 text-2xl text-line">
+      <span aria-hidden className="px-2 py-1 text-2xl text-line sm:px-3">
         {glyph}
       </span>
     );
   return (
-    <div className="flex items-center justify-center gap-2">
+    <div className="flex items-center justify-center gap-1 sm:gap-2">
       {arrow(prev, "Önceki", "‹")}
       <div className="min-w-0">{children}</div>
       {arrow(next, "Sonraki", "›")}
@@ -124,7 +128,7 @@ function Pager({ prev, next, children }: { prev: string | null; next: string | n
 function MonthBar({ m, year, thisMonth }: { m: MonthSummary; year: YearSummary; thisMonth: string }) {
   return (
     <nav aria-label="Aylar" className="-mx-1 overflow-x-auto px-1 pb-1">
-      <ol className="mx-auto flex w-fit gap-1.5">
+      <ol className="mx-auto flex w-fit gap-0.5 sm:gap-1.5">
         {halfYear(m.month).map((month) => {
           const info = year.months.find((x) => x.month === month);
           const mood = getMood(info?.mood);
@@ -136,7 +140,8 @@ function MonthBar({ m, year, thisMonth }: { m: MonthSummary; year: YearSummary; 
               style={{ background: mood?.bg ?? "#D9CFBE" }}
             />
           );
-          const look = "flex w-14 flex-col items-center rounded-xl px-2 py-1.5 text-sm font-bold";
+          // Six months fit on a phone: narrower boxes there
+          const look = "flex w-9 flex-col items-center rounded-xl py-1.5 text-xs font-bold sm:w-14 sm:text-sm";
           if (month > thisMonth) {
             return (
               <li key={month} aria-hidden className={`${look} text-line`}>
@@ -193,7 +198,7 @@ function MonthView({ m, year, thisMonth }: { m: MonthSummary; year: YearSummary;
   const noteMood = getMood(m.note?.mood);
 
   return (
-    <section className="paper-dots relative flex flex-col gap-7 rounded-2xl border border-line px-6 pb-7 pt-8 sm:px-8">
+    <section className="paper-dots relative flex flex-col gap-7 rounded-2xl border border-line px-4 pb-7 pt-8 sm:px-8">
       <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#F6CB7E]" />
       <div className="flex flex-col gap-3">
         <Pager prev={m.prev && `/summaries/${m.prev}`} next={m.next && `/summaries/${m.next}`}>
@@ -280,7 +285,7 @@ function YearView({ y }: { y: YearSummary }) {
   const t = y.totals;
 
   return (
-    <section className="paper-dots relative flex flex-col gap-7 rounded-2xl border border-line px-6 pb-7 pt-8 sm:px-8">
+    <section className="paper-dots relative flex flex-col gap-7 rounded-2xl border border-line px-4 pb-7 pt-8 sm:px-8">
       <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#BFA9E6]" />
       <span aria-hidden className="washi -top-2 right-14 w-24 rotate-[4deg] bg-[#9EC3EA]" />
       <div className="flex flex-col gap-3">

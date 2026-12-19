@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HeatDay, HeatWeek } from "@/lib/journal-build";
 import { longDate } from "@/lib/dates";
 import { getMood, MOODS } from "@/lib/moods";
@@ -35,6 +35,12 @@ export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: 
   const [selected, setSelected] = useState(initialDay);
   const selectedDay = weeks.flatMap((w) => w.days).find((d) => d.date === selected) ?? null;
 
+  // On narrow screens the map scrolls sideways; open it on the newest week
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
+  }, []);
+
   return (
     <div>
       <div className="flex gap-3">
@@ -45,13 +51,13 @@ export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: 
             </span>
           ))}
         </div>
-        {/* row-reverse + reversed weeks: the scroll starts at the newest week */}
         <div
+          ref={scroller}
           role="group"
           aria-label="Son 6 ayın duygu haritası. Bir güne dokunarak o gün izlenenleri gör."
-          className="flex min-w-0 flex-row-reverse justify-end gap-[5px] overflow-x-auto p-0.5 pb-1"
+          className="flex min-w-0 gap-[5px] overflow-x-auto p-0.5 pb-1"
         >
-          {[...weeks].reverse().map((week) => (
+          {weeks.map((week) => (
             <div key={week.days[0].date} className="flex shrink-0 flex-col gap-[5px]">
               <span className="h-[19px] whitespace-nowrap text-xs text-ink-soft">{week.label}</span>
               {week.days.map((day) =>
@@ -128,6 +134,8 @@ export function DayPanel({ day, className = "mt-5" }: { day: HeatDay; className?
                         {e.kind === "season" ? `${seasonsLabel(e.seasons)} bitti` : e.atCinema ? "sinemada" : "film"}
                       </span>
                       {e.rating && <Stars rating={e.rating} />}
+                      {/* Phones: the mood goes under the title instead of squeezing it */}
+                      <MoodChip mood={e.mood} className="sm:hidden" />
                     </span>
                     {e.note && (
                       <span className="block truncate font-hand text-xl" style={{ color: mood?.fg ?? "#625C6E" }}>
@@ -135,7 +143,7 @@ export function DayPanel({ day, className = "mt-5" }: { day: HeatDay; className?
                       </span>
                     )}
                   </span>
-                  <MoodChip mood={e.mood} className="shrink-0" />
+                  <MoodChip mood={e.mood} className="hidden shrink-0 sm:inline" />
                 </Link>
               </li>
             );

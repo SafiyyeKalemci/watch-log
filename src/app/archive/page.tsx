@@ -84,7 +84,7 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
         </div>
 
         {/* Moods: color dots; the chosen one gets a ring and its name */}
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Duygu">
+        <div className="flex flex-wrap items-center gap-0.5 sm:gap-1" role="group" aria-label="Duygu">
           {MOODS.map((m) => {
             const active = filters.mood === m.key;
             return (
@@ -95,7 +95,7 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
                 title={m.label}
                 aria-label={active ? `${m.label} (seçili, kaldırmak için dokun)` : m.label}
                 aria-current={active ? "true" : undefined}
-                className="flex h-7 w-7 items-center justify-center rounded-full"
+                className="flex h-9 w-9 items-center justify-center rounded-full sm:h-7 sm:w-7"
               >
                 <span
                   className="block h-[18px] w-[18px] rounded-full transition-transform hover:scale-110"

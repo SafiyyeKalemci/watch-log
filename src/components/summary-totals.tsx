@@ -17,14 +17,23 @@ export function SummaryTotals({ totals: t }: { totals: Totals }) {
   ];
 
   return (
-    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_0.75fr]">
-      {cards.map((c) => (
-        <div key={c.label} className="rounded-xl bg-desk px-4 py-3">
-          <dt className="text-xs text-ink-soft">{c.label}</dt>
-          <dd className="font-serif text-3xl">{c.value}</dd>
-          <dd className="text-sm text-ink-soft">{c.detail.filter(Boolean).join(" · ")}</dd>
-        </div>
-      ))}
+    // Phones: Film and Dizi side by side, Toplam as a thin row under them
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_0.75fr]">
+      {cards.map((c) => {
+        const isTotal = c.label === "Toplam";
+        return (
+          <div
+            key={c.label}
+            className={`rounded-xl bg-desk px-4 py-3 ${
+              isTotal ? "col-span-2 flex flex-wrap items-baseline gap-x-3 sm:col-span-1 sm:block" : ""
+            }`}
+          >
+            <dt className="text-xs text-ink-soft">{c.label}</dt>
+            <dd className={`font-serif ${isTotal ? "text-2xl sm:text-3xl" : "text-3xl"}`}>{c.value}</dd>
+            <dd className="text-sm text-ink-soft">{c.detail.filter(Boolean).join(" · ")}</dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

@@ -29,7 +29,7 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Activity log for the owner: entries, series, watchlist and suggestions, kept for six months
 - [x] Monthly page: films and series side by side, a mood calendar (tap a day), mood mix, what was finished, a note
 - [x] Yearly wrap-up ("so far" while the year runs): month-by-month moods, top ratings, finished series, cinema tickets
-- [ ] Mobile pass over every page, once all pages exist
+- [ ] Mobile and tablet pass over every page
 
 ## Tests
 - [x] Unit tests (Vitest) for dates, form validation, season tracking, heatmap and archive logic
