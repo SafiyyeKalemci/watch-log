@@ -37,13 +37,13 @@ export default function AboutPage() {
 
           <section className="flex flex-col gap-4 text-lg leading-relaxed">
             <p>
-              Film ve dizi izlemeyi severim. Neredeyse her gün bir bölüm dizi
-              izliyorum, sinemaya gitmeyi de seviyorum. Bir süre izlediklerimi
-              bir deftere yazmayı düşündüm. Sonra hazır uygulamaları denedim ama
-              hiçbirine alışamadım; ya diziler ikinci plandaydı ya da her şey
-              puana indirgeniyordu. Ben bir filmin bende ne bıraktığını
-              hatırlamak istiyordum. Sonunda kendi defterimi yapmaya karar
-              verdim.
+              Merhaba ben Safiyye. Film ve dizi izlemeyi severim. Neredeyse her
+              gün bir bölüm dizi izliyorum, sinemaya gitmeyi de seviyorum. Bir
+              süre izlediklerimi bir deftere yazmayı düşündüm. Sonra hazır
+              uygulamaları denedim ama hiçbirine alışamadım; ya diziler ikinci
+              plandaydı ya da her şey puana indirgeniyordu. Ben bir filmin bende
+              ne bıraktığını hatırlamak istiyordum. Sonunda kendi defterimi
+              yapmaya karar verdim.
             </p>
           </section>
 

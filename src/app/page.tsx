@@ -48,7 +48,7 @@ async function JournalView() {
             <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">Son 6 ay nasıl hissettirdi?</h1>
           </div>
           <p className="text-sm text-ink-soft">
-            {stats.days} gün izleme · {stats.films} film · {stats.seasons} sezon
+            {stats.days} gün izleme · {stats.films} film · {stats.series} dizi, {stats.seasons} sezon
             {stats.episodes > 0 ? ` (${stats.episodes} bölüm)` : ""} · yaklaşık {stats.hours} saat
           </p>
         </div>
@@ -132,7 +132,11 @@ function MonthPage({ month }: { month: Journal["month"] }) {
   return (
     <section className="relative rounded-2xl border border-line bg-paper px-6 pb-5 pt-6">
       <span aria-hidden className="washi -top-2 right-8 w-20 rotate-[-4deg] bg-[#FADFAE]" />
-      <h2 className="font-serif text-2xl first-letter:uppercase">{month.name} sayfası</h2>
+      <h2 className="font-serif text-2xl first-letter:uppercase">
+        <Link href={`/summaries/${month.key}`} className="hover:text-rose-ink">
+          {month.name} sayfası <span aria-hidden className="text-lg text-ink-soft">→</span>
+        </Link>
+      </h2>
       {top ? (
         <p className="font-hand text-xl" style={{ color: top.fg }}>
           bu ay en çok: {top.label}
@@ -144,8 +148,8 @@ function MonthPage({ month }: { month: Journal["month"] }) {
       <dl className="my-4 grid grid-cols-3 gap-2.5">
         {[
           ["Film", month.films],
+          ["Dizi", month.series],
           ["Sezon", month.seasons],
-          ["Saat", month.hours],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-desk px-3 py-2.5">
             <dt className="text-xs text-ink-soft">{label}</dt>

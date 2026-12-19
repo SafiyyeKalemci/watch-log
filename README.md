@@ -4,7 +4,7 @@ A watch log for films & series, with a mood for every entry.
 
 Every film and every season I watch goes into the log, and each entry can carry the **feeling it left
 behind** (melancholy, warmth, mystery, calm, joy, tension, uncanny). The site turns those moods into
-a heatmap, title pages and, later, monthly pages and a yearly wrap-up.
+a heatmap, title pages, monthly pages and a yearly wrap-up.
 
 The Turkish subtitle, *seyir defteri*, means "watching notebook", and it's also the Turkish word
 for a ship's **logbook**, which is what a watch-log is.
@@ -36,6 +36,9 @@ single episode wouldn't last either, so series are tracked a season at a time.
   finished together show up as one line ("1.–8. sezon")
 - **Watch time:** episode counts and runtimes come from TMDB, so finished seasons and films add up
   to episodes and hours
+- **Summaries:** a page for every month (films and series side by side, a mood calendar you can
+  tap, the mood mix, what was finished, a note) and a yearly wrap-up with month-by-month moods,
+  top ratings, finished series and cinema tickets
 - **Moods page:** seven mood cards; pick one to see everything that left that feeling, the notes
   written with it, and the month and genre it showed up in most
 - **Watchlist:** films and series I want to watch, added from TMDB search, with a note on why
@@ -45,7 +48,7 @@ single episode wouldn't last either, so series are tracked a season at a time.
   private notes never leave the database for visitors
 
 **Planned**
-- About page, monthly pages and a yearly wrap-up
+- A mobile pass over every page, then going live on Vercel
 - AI features: mood suggestions from notes, written monthly summaries, "left you feeling similar" recommendations
 
 ## Tech stack
@@ -141,7 +144,7 @@ npm run lint
 
 - **Unit tests** (Vitest) cover the logic that has no database or framework code in it:
   dates and time zones, form validation, what the series form saves, and how the heatmap, stats,
-  archive and moods page are built from entries.
+  summaries, archive and moods page are built from entries.
 - **Database security tests** run every migration on a real PostgreSQL (with a small stand-in for
   Supabase's `auth` schema) and check what visitors, the owner and other signed-in users can and
   can't do: private notes stay private, visitors can't write, nobody can edit someone else's log,

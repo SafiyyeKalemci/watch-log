@@ -24,9 +24,11 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
 - [x] Hamburger menu on phones
 - [x] Season-based series tracking: status, season in progress, finished seasons; watch time from TMDB
-- [ ] About page: the story of the *seyir defteri*, the seven moods, how it's built
-- [ ] Monthly page: counts, dominant mood, mood distribution
-- [ ] Yearly wrap-up
+- [x] About page: the story of the *seyir defteri*, the seven moods, how it's built, a counter
+- [x] Anonymous suggestion form on the About page (spam guard: honeypot, fill time, rate limit)
+- [x] Activity log for the owner: entries, series, watchlist and suggestions, kept for six months
+- [x] Monthly page: films and series side by side, a mood calendar (tap a day), mood mix, what was finished, a note
+- [x] Yearly wrap-up ("so far" while the year runs): month-by-month moods, top ratings, finished series, cinema tickets
 - [ ] Mobile pass over every page, once all pages exist
 
 ## Tests

@@ -87,7 +87,17 @@ describe("stats", () => {
       [],
     );
     // 600 + 1440 + 125 + 600 = 2765 minutes, about 46 hours
-    expect(j.stats).toEqual({ days: 4, films: 1, seasons: 4, episodes: 36, hours: 46 });
+    expect(j.stats).toEqual({
+      days: 4,
+      films: 1,
+      cinema: 0,
+      series: 1,
+      seasons: 4,
+      episodes: 36,
+      filmHours: 2, // 125 minutes
+      seriesHours: 44, // 2640 minutes
+      hours: 46,
+    });
   });
 });
 

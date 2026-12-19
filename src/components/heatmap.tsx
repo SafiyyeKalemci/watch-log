@@ -14,7 +14,7 @@ const EMPTY = "#EEE6D8";
 const NO_MOOD = "#D9CFBE";
 const DAY_LABELS = ["Pzt", "", "Çar", "", "Cum", "", "Paz"];
 
-function cellStyle(day: HeatDay): React.CSSProperties {
+export function cellStyle(day: HeatDay): React.CSSProperties {
   switch (day.state) {
     case "future":
       return { border: "1.5px dashed #DCD2C0" };
@@ -102,10 +102,10 @@ export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: 
   );
 }
 
-/** The selected day's entries, under the heatmap */
-function DayPanel({ day }: { day: HeatDay }) {
+/** The selected day's entries, under the heatmap (also used by the monthly page) */
+export function DayPanel({ day, className = "mt-5" }: { day: HeatDay; className?: string }) {
   return (
-    <section aria-live="polite" className="mt-5 rounded-xl border border-line bg-card px-4 py-4 sm:px-5">
+    <section aria-live="polite" className={`${className} rounded-xl border border-line bg-card px-4 py-4 sm:px-5`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-serif text-xl first-letter:uppercase">{longDate(day.date)}</h2>
         <MoodChip mood={day.mood} />

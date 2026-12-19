@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
+import { SITE_TIMEZONE } from "@/lib/config";
+import { todayIn } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Özetler · watch-log" };
 
+/** /summaries opens on this month's page */
 export default function SummariesPage() {
   return (
     <PageShell>
-      <ComingSoon
-        kicker="özetler"
-        title="Ayın ve yılın sayfaları"
-        description="Her ay ve her yıl, ne izlediğimin ve nasıl hissettirdiğinin özeti."
-        tape="#FADFAE"
-        items={[
-          "Aylık sayfa: kaç film, kaç bölüm, ayın baskın duygusu",
-          "Duygu dağılımı ve en uzun izleme serisi",
-          "Yıl sonu özeti",
-          "İleride: ayın özetini yazan yapay zekâ",
-        ]}
-      />
+      <Suspense fallback={<p className="font-hand text-2xl text-ink-soft">sayfa açılıyor…</p>}>
+        <ThisMonth />
+      </Suspense>
     </PageShell>
   );
+}
+
+async function ThisMonth(): Promise<never> {
+  await connection();
+  redirect(`/summaries/${todayIn(SITE_TIMEZONE).slice(0, 7)}`);
 }

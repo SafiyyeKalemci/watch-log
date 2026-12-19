@@ -68,26 +68,41 @@ export type Journal = {
   heatmap: HeatWeek[];
   stats: Totals & { days: number };
   recent: JournalItem[];
-  month: Totals & { name: string; days: number; moods: MoodCount[] };
+  /** key: "2026-12", for the link to the monthly page */
+  month: Totals & { key: string; name: string; days: number; moods: MoodCount[] };
   watching: ShowSummary[];
 };
 
 export type Totals = {
+  /** Film viewings */
   films: number;
+  /** Of those, at the cinema */
+  cinema: number;
+  /** Different series with at least one season finished */
+  series: number;
   seasons: number;
   episodes: number;
-  /** Rounded; films and seasons with an unknown runtime count as zero */
+  /** Hours are rounded; anything with an unknown runtime counts as zero */
+  filmHours: number;
+  seriesHours: number;
   hours: number;
 };
 
-/** Films, finished seasons, their episodes and the time it all took */
+const minutesOf = (entries: JournalEntry[]) => entries.reduce((sum, e) => sum + (e.minutes ?? 0), 0);
+
+/** Films and series side by side: counts, episodes and the time it all took */
 export function totals(entries: JournalEntry[]): Totals {
-  const minutes = entries.reduce((sum, e) => sum + (e.minutes ?? 0), 0);
+  const films = entries.filter((e) => e.kind === "movie");
+  const seasons = entries.filter((e) => e.kind === "season");
   return {
-    films: entries.filter((e) => e.kind === "movie").length,
-    seasons: entries.filter((e) => e.kind === "season").length,
-    episodes: entries.reduce((sum, e) => sum + (e.kind === "season" ? (e.episodes ?? 0) : 0), 0),
-    hours: Math.round(minutes / 60),
+    films: films.length,
+    cinema: films.filter((e) => e.at_cinema).length,
+    series: new Set(seasons.map((e) => e.title_id)).size,
+    seasons: seasons.length,
+    episodes: seasons.reduce((sum, e) => sum + (e.episodes ?? 0), 0),
+    filmHours: Math.round(minutesOf(films) / 60),
+    seriesHours: Math.round(minutesOf(seasons) / 60),
+    hours: Math.round(minutesOf(entries) / 60),
   };
 }
 
@@ -124,6 +139,28 @@ function toDayEntry(e: JournalItem): DayEntry {
 }
 
 /**
+ * One square of a mood calendar: it takes the mood of the day's latest entry
+ * that has one. Shared by the home heatmap and the monthly page.
+ * @param dayEntries the day's entries, oldest first
+ */
+export function heatDay(date: string, dayEntries: JournalEntry[], today: string): HeatDay {
+  const mood = [...dayEntries].reverse().find((e) => e.mood)?.mood ?? null;
+  const items = groupSeasonEntries(dayEntries);
+  return {
+    date,
+    state: date > today ? "future" : dayEntries.length === 0 ? "empty" : mood ? "mood" : "watched",
+    mood,
+    tooltip:
+      date > today
+        ? shortDate(date)
+        : dayEntries.length === 0
+          ? `${shortDate(date)} · izlenmedi`
+          : `${shortDate(date)}${mood ? ` · ${getMood(mood)?.label}` : ""} · ${items.map(itemLabel).join(", ")}`,
+    entries: items.map(toDayEntry),
+  };
+}
+
+/**
  * @param entries dated entries from heatmapStart(today) to today,
  *                oldest first (by watched_at, then created_at)
  */
@@ -143,21 +180,7 @@ export function buildJournal(entries: JournalEntry[], today: string, watching: S
     const days: HeatDay[] = [];
     for (let d = 0; d < 7; d++) {
       const date = addDays(start, w * 7 + d);
-      const dayEntries = byDay.get(date) ?? [];
-      const mood = [...dayEntries].reverse().find((e) => e.mood)?.mood ?? null;
-      const items = groupSeasonEntries(dayEntries);
-      days.push({
-        date,
-        state: date > today ? "future" : dayEntries.length === 0 ? "empty" : mood ? "mood" : "watched",
-        mood,
-        tooltip:
-          date > today
-            ? shortDate(date)
-            : dayEntries.length === 0
-              ? `${shortDate(date)} · izlenmedi`
-              : `${shortDate(date)}${mood ? ` · ${getMood(mood)?.label}` : ""} · ${items.map(itemLabel).join(", ")}`,
-        entries: items.map(toDayEntry),
-      });
+      days.push(heatDay(date, byDay.get(date) ?? [], today));
     }
     const month = monthShort(days[0].date);
     heatmap.push({ label: month !== lastMonth ? month : "", days });
@@ -179,6 +202,7 @@ export function buildJournal(entries: JournalEntry[], today: string, watching: S
         new Date(`${today}T00:00:00Z`),
       ),
       ...totals(monthEntries),
+      key: today.slice(0, 7),
       days: new Set(monthEntries.map((e) => e.watched_at)).size,
       moods: countMoods(monthEntries),
     },
