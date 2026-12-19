@@ -34,7 +34,7 @@ export default function AdminPage() {
       </Suspense>
 
       <section className="paper-dots relative rounded-2xl border border-line p-6 sm:p-8">
-        <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#D6C8EE]" />
+        <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#BFA9E6]" />
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h2 className="font-serif text-2xl">Son kayıtlar</h2>
           <span className="text-sm text-ink-soft">düzenlemek için dokun</span>

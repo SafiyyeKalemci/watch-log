@@ -17,11 +17,11 @@ export default function AboutPage() {
       <article className="paper-dots relative rounded-2xl border border-line px-6 pb-10 pt-10 sm:px-12">
         <span
           aria-hidden
-          className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#D6C8EE]"
+          className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#BFA9E6]"
         />
         <span
           aria-hidden
-          className="washi -top-2 right-14 w-20 rotate-[4deg] bg-[#BFD7F0]"
+          className="washi -top-2 right-14 w-20 rotate-[4deg] bg-[#9EC3EA]"
         />
 
         <div className="mx-auto flex max-w-2xl flex-col gap-10">
@@ -104,7 +104,7 @@ export default function AboutPage() {
           >
             <span
               aria-hidden
-              className="washi -top-2.5 left-8 w-24 -rotate-2 bg-[#FADFAE]"
+              className="washi -top-2.5 left-8 w-24 -rotate-2 bg-[#F6CB7E]"
             />
             <h2 className="font-serif text-2xl">Bir önerin mi var?</h2>
             <p className="mb-5 mt-1 leading-relaxed text-ink-soft">

@@ -42,7 +42,7 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
 
   return (
     <section className="paper-dots relative rounded-2xl border border-line px-5 pb-8 pt-8 sm:px-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#CDE8D5]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#A9D8B6]" />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-hand text-2xl text-ink-soft">arşiv</p>

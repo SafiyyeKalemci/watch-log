@@ -44,7 +44,7 @@ function Menu({ pathname }: { pathname: string | null }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={
-                active ? "border-b-2 border-[#F5C6D1] pb-0.5 text-ink" : "pb-0.5 text-ink-soft hover:text-ink"
+                active ? "border-b-2 border-[#EFA7B9] pb-0.5 text-ink" : "pb-0.5 text-ink-soft hover:text-ink"
               }
             >
               {label}

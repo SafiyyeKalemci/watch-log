@@ -73,7 +73,7 @@ export function TitleSearch({
           setQuery(e.target.value);
           if (e.target.value.trim().length < 2) setResults([]);
         }}
-        className="h-12 rounded-xl border border-line bg-card px-4 outline-none focus:border-ink-soft focus:ring-2 focus:ring-[#D6C8EE]"
+        className="h-12 rounded-xl border border-line bg-card px-4 outline-none focus:border-ink-soft focus:ring-2 focus:ring-[#BFA9E6]"
       />
 
       {searching && <p className="text-sm text-ink-soft">Aranıyor…</p>}

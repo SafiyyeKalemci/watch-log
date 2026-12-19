@@ -35,7 +35,7 @@ async function Watchlist() {
 
   return (
     <section className="paper-dots relative rounded-2xl border border-line px-5 pb-8 pt-8 sm:px-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#FADFAE]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#F6CB7E]" />
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-hand text-2xl text-ink-soft">izlenecekler</p>
@@ -53,7 +53,7 @@ async function Watchlist() {
           {items.map((item) => (
             <li key={item.id} className="relative">
               {item.is_priority && (
-                <span className="absolute -right-1.5 -top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#FADFAE] text-sm text-[#9A6A1F] shadow-[0_0_0_2px_var(--color-paper)]">
+                <span className="absolute -right-1.5 -top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#F6CB7E] text-sm text-[#9A6A1F] shadow-[0_0_0_2px_var(--color-paper)]">
                   <span aria-hidden>★</span>
                   <span className="sr-only">öncelikli</span>
                 </span>

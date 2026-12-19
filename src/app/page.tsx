@@ -40,8 +40,8 @@ async function JournalView() {
   return (
     <>
       <section className="paper-dots relative rounded-2xl border border-line px-6 pb-6 pt-8 sm:px-8">
-        <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#F5C6D1]" />
-        <span aria-hidden className="washi -top-2 right-14 w-24 rotate-[4deg] bg-[#CDE8D5]" />
+        <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#EFA7B9]" />
+        <span aria-hidden className="washi -top-2 right-14 w-24 rotate-[4deg] bg-[#A9D8B6]" />
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-hand text-2xl text-ink-soft">{longDate(journal.today)}</p>
@@ -57,7 +57,7 @@ async function JournalView() {
 
       <div className="flex flex-wrap items-start gap-7">
         <section className="relative min-w-0 flex-[999_1_520px] rounded-2xl border border-line bg-paper px-6 py-7 sm:px-8">
-          <span aria-hidden className="washi -top-2.5 left-1/2 w-24 rotate-2 bg-[#D6C8EE]" />
+          <span aria-hidden className="washi -top-2.5 left-1/2 w-24 rotate-2 bg-[#BFA9E6]" />
           <h2 className="mb-3 font-serif text-2xl">Son 7 gün</h2>
           {journal.recent.length === 0 ? (
             <p className="font-hand text-2xl text-ink-soft">bu hafta defter sessiz</p>
@@ -131,7 +131,7 @@ function MonthPage({ month }: { month: Journal["month"] }) {
 
   return (
     <section className="relative rounded-2xl border border-line bg-paper px-6 pb-5 pt-6">
-      <span aria-hidden className="washi -top-2 right-8 w-20 rotate-[-4deg] bg-[#FADFAE]" />
+      <span aria-hidden className="washi -top-2 right-8 w-20 rotate-[-4deg] bg-[#F6CB7E]" />
       <h2 className="font-serif text-2xl first-letter:uppercase">
         <Link href={`/summaries/${month.key}`} className="hover:text-rose-ink">
           {month.name} sayfası <span aria-hidden className="text-lg text-ink-soft">→</span>

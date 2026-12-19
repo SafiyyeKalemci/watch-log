@@ -27,7 +27,7 @@ export type EditableEntry = {
 const initialState: EditState = { error: null };
 
 const inputClass =
-  "h-11 rounded-xl border border-line bg-card px-3 outline-none focus:border-ink-soft focus:ring-2 focus:ring-[#D6C8EE]";
+  "h-11 rounded-xl border border-line bg-card px-3 outline-none focus:border-ink-soft focus:ring-2 focus:ring-[#BFA9E6]";
 
 export function EditEntryForm({ entry }: { entry: EditableEntry }) {
   const [state, formAction, pending] = useActionState(updateEntry, initialState);

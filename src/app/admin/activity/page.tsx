@@ -21,10 +21,10 @@ type LogLine = {
 };
 
 const KINDS: { key: Kind; label: string; bg: string; fg: string }[] = [
-  { key: "entry", label: "kayıt", bg: "#BFD7F0", fg: "#2C4A6E" },
-  { key: "show", label: "dizi", bg: "#D6C8EE", fg: "#4B3A75" },
-  { key: "watchlist", label: "liste", bg: "#FADFAE", fg: "#6E4C12" },
-  { key: "suggestion", label: "öneri", bg: "#CDE8D5", fg: "#2F5A3E" },
+  { key: "entry", label: "kayıt", bg: "#9EC3EA", fg: "#2C4A6E" },
+  { key: "show", label: "dizi", bg: "#BFA9E6", fg: "#4B3A75" },
+  { key: "watchlist", label: "liste", bg: "#F6CB7E", fg: "#6E4C12" },
+  { key: "suggestion", label: "öneri", bg: "#A9D8B6", fg: "#2F5A3E" },
 ];
 
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: SITE_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" });
@@ -34,7 +34,7 @@ const time = new Intl.DateTimeFormat("tr-TR", { timeZone: SITE_TIMEZONE, hour: "
 export default function ActivityPage({ searchParams }: PageProps<"/admin/activity">) {
   return (
     <section className="paper-dots relative rounded-2xl border border-line p-6 sm:p-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#BFD7F0]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#9EC3EA]" />
       <h1 className="font-serif text-3xl">Günlük</h1>
       <p className="mb-5 mt-1 text-sm text-ink-soft">Sitede olan her şey, en yeni en üstte. Son 6 ay saklanır.</p>
       <Suspense fallback={<p className="text-ink-soft">Günlük açılıyor…</p>}>

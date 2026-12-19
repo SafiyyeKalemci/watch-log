@@ -124,7 +124,7 @@ function Hero({ page }: { page: TitlePageData }) {
 
   return (
     <section className="paper-dots relative flex flex-wrap gap-8 rounded-2xl border border-line p-6 sm:p-8">
-      <span aria-hidden className="washi -top-2.5 left-14 w-28 -rotate-3 bg-[#BFD7F0]" />
+      <span aria-hidden className="washi -top-2.5 left-14 w-28 -rotate-3 bg-[#9EC3EA]" />
       <div className="mx-auto shrink-0 -rotate-[1.5deg] sm:mx-0">
         <Poster path={page.posterPath} title={page.title} width={200} />
       </div>
@@ -260,7 +260,7 @@ function MoodSummary({ entries, isTv }: { entries: TitleEntry[]; isTv: boolean }
 
   return (
     <section className="relative rounded-2xl border border-line bg-paper px-6 pb-5 pt-6">
-      <span aria-hidden className="washi -top-2 right-8 w-20 rotate-[4deg] bg-[#F5C6D1]" />
+      <span aria-hidden className="washi -top-2 right-8 w-20 rotate-[4deg] bg-[#EFA7B9]" />
       <h2 className="font-serif text-xl">Bu {isTv ? "dizi" : "film"} bende</h2>
       {counts.length === 0 ? (
         <p className="font-hand text-xl text-ink-soft">henüz bir duygu seçilmedi</p>

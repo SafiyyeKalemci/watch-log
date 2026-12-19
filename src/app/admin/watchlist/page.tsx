@@ -24,7 +24,7 @@ export default function AdminWatchlistPage() {
   return (
     <>
       <section className="paper-dots relative rounded-2xl border border-line p-6 sm:p-8">
-        <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#FADFAE]" />
+        <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#F6CB7E]" />
         <h1 className="mb-4 font-serif text-3xl">İzlenecekler listem</h1>
         <WatchlistAdder />
       </section>
@@ -83,8 +83,8 @@ async function List() {
                 title={item.is_priority ? "Öncelikten çıkar" : "Öncelikli yap"}
                 className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition-colors ${
                   item.is_priority
-                    ? "border-[#D19A2A] bg-[#FADFAE] text-[#9A6A1F] hover:bg-[#F5D08C]"
-                    : "border-line bg-card text-ink-soft hover:border-[#D19A2A] hover:bg-[#FADFAE]/60 hover:text-[#9A6A1F]"
+                    ? "border-[#D19A2A] bg-[#F6CB7E] text-[#9A6A1F] hover:bg-[#F5D08C]"
+                    : "border-line bg-card text-ink-soft hover:border-[#D19A2A] hover:bg-[#F6CB7E]/60 hover:text-[#9A6A1F]"
                 }`}
               >
                 ★

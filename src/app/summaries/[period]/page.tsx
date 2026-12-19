@@ -194,7 +194,7 @@ function MonthView({ m, year, thisMonth }: { m: MonthSummary; year: YearSummary;
 
   return (
     <section className="paper-dots relative flex flex-col gap-7 rounded-2xl border border-line px-6 pb-7 pt-8 sm:px-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#FADFAE]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#F6CB7E]" />
       <div className="flex flex-col gap-3">
         <Pager prev={m.prev && `/summaries/${m.prev}`} next={m.next && `/summaries/${m.next}`}>
           <MonthBar m={m} year={year} thisMonth={thisMonth} />
@@ -281,8 +281,8 @@ function YearView({ y }: { y: YearSummary }) {
 
   return (
     <section className="paper-dots relative flex flex-col gap-7 rounded-2xl border border-line px-6 pb-7 pt-8 sm:px-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#D6C8EE]" />
-      <span aria-hidden className="washi -top-2 right-14 w-24 rotate-[4deg] bg-[#BFD7F0]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#BFA9E6]" />
+      <span aria-hidden className="washi -top-2 right-14 w-24 rotate-[4deg] bg-[#9EC3EA]" />
       <div className="flex flex-col gap-3">
         <Pager
           prev={y.prev !== null ? `/summaries/${y.prev}` : null}

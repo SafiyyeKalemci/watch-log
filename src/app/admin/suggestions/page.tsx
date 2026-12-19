@@ -21,7 +21,7 @@ type Suggestion = {
 export default function SuggestionsPage() {
   return (
     <section className="paper-dots relative rounded-2xl border border-line p-6 sm:p-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#CDE8D5]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#A9D8B6]" />
       <h1 className="mb-1 font-serif text-3xl">Öneriler</h1>
       <p className="mb-6 text-sm text-ink-soft">Hakkında sayfasındaki formdan gelenler. Sadece sen görüyorsun.</p>
       <Suspense fallback={<p className="text-ink-soft">Öneriler açılıyor…</p>}>
@@ -62,7 +62,7 @@ async function Inbox() {
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
             {!s.is_read && (
-              <span className="rounded-full bg-[#CDE8D5] px-2 py-0.5 font-bold text-[#2F5A3E]">yeni</span>
+              <span className="rounded-full bg-[#A9D8B6] px-2 py-0.5 font-bold text-[#2F5A3E]">yeni</span>
             )}
             <span className="font-bold">{s.kind === "watch" ? "izleme önerisi" : "site hakkında"}</span>
             <span>{shortDateOfTimestamp(s.created_at)}</span>

@@ -451,7 +451,7 @@ function SeasonBox(props: {
     before: "border border-line bg-desk text-ink-soft",
     todo: "border border-line bg-card hover:border-ink-soft",
     current: "border-2 border-dashed border-ink bg-paper",
-    done: "border border-[#86C29A] bg-[#CDE8D5] text-[#2F5A3E]",
+    done: "border border-[#86C29A] bg-[#A9D8B6] text-[#2F5A3E]",
   }[props.state];
 
   return (

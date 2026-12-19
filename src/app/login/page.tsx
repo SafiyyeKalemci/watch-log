@@ -9,11 +9,11 @@ export default function LoginPage() {
       <div className="paper-dots relative w-full max-w-sm rounded-2xl border border-line px-8 pb-8 pt-10">
         <span
           aria-hidden
-          className="washi -top-2.5 left-8 w-28 -rotate-3 bg-[#F5C6D1]"
+          className="washi -top-2.5 left-8 w-28 -rotate-3 bg-[#EFA7B9]"
         />
         <span
           aria-hidden
-          className="washi -top-2 right-10 w-20 rotate-[4deg] bg-[#CDE8D5]"
+          className="washi -top-2 right-10 w-20 rotate-[4deg] bg-[#A9D8B6]"
         />
 
         <h1 className="font-serif text-3xl tracking-tight">Giriş</h1>

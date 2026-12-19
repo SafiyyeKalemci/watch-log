@@ -4,7 +4,7 @@ export function ComingSoon({
   title,
   description,
   items,
-  tape = "#F5C6D1",
+  tape = "#EFA7B9",
 }: {
   kicker: string;
   title: string;

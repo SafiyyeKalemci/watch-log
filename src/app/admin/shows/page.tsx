@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Diziler · watch-log" };
 export default function ShowsPage() {
   return (
     <section className="paper-dots relative rounded-2xl border border-line p-6 sm:p-8">
-      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#BFD7F0]" />
+      <span aria-hidden className="washi -top-2.5 left-10 w-28 -rotate-3 bg-[#9EC3EA]" />
       <h1 className="mb-6 font-serif text-3xl">Dizilerim</h1>
       <Suspense fallback={<p className="text-ink-soft">Diziler açılıyor…</p>}>
         <ShowList />
