@@ -39,6 +39,7 @@ export async function updateEntry(_prev: EditState, formData: FormData): Promise
     watched_at: watchedAt,
     mood,
     note: field.text(formData, "note", 280),
+    long_note: field.text(formData, "long_note", 5000),
     is_rewatch: field.checkbox(formData, "is_rewatch"),
   };
 

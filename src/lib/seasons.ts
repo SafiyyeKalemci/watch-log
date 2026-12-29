@@ -73,6 +73,7 @@ type Groupable = {
   watched_at: string | null;
   mood: string | null;
   note: string | null;
+  long_note?: string | null;
 };
 
 export type Grouped<T> = T & {
@@ -96,7 +97,7 @@ export function groupSeasonEntries<T extends Groupable>(entries: T[]): Grouped<T
       out.push({ ...e, seasons: [], members: [e] });
       continue;
     }
-    const key = [e.title_id, e.watched_at, e.mood, e.note].join("|");
+    const key = [e.title_id, e.watched_at, e.mood, e.note, e.long_note ?? ""].join("|");
     const group = byKey.get(key);
     if (group) {
       group.members.push(e);

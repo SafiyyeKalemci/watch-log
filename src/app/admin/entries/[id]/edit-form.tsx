@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { LongNoteField } from "@/components/long-note-field";
 import { MoodPicker } from "@/components/mood-picker";
 import { Poster } from "@/components/poster";
 import { StarPicker } from "@/components/star-picker";
@@ -17,6 +18,7 @@ export type EditableEntry = {
   rating: number | null;
   mood: MoodKey | null;
   note: string | null;
+  long_note: string | null;
   privateNote: string | null;
   is_rewatch: boolean;
   at_cinema: boolean;
@@ -132,6 +134,7 @@ export function EditEntryForm({ entry }: { entry: EditableEntry }) {
             defaultValue={entry.note ?? ""}
             className="resize-none rounded-xl border border-line bg-card px-3 py-1.5 font-hand text-2xl leading-[30px] outline-none [background-image:repeating-linear-gradient(transparent_0_29px,#EAE1D2_29px_30px)] focus:border-ink-soft"
           />
+          <LongNoteField defaultValue={entry.long_note ?? ""} />
           <label htmlFor="private_note" className="mt-2 text-sm font-bold">
             Özel not <span className="font-normal text-ink-soft">(sadece sen görürsün)</span>
           </label>

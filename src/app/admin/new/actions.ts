@@ -57,6 +57,7 @@ export async function createEntry(_prev: EntryFormState, formData: FormData): Pr
     watchedAt,
     mood,
     note: field.text(formData, "note", 280),
+    longNote: field.text(formData, "long_note", 5000),
     privateNote: field.text(formData, "private_note", 2000),
   };
   const result =
@@ -78,6 +79,7 @@ type Shared = {
   watchedAt: string | null;
   mood: string | null;
   note: string | null;
+  longNote: string | null;
   privateNote: string | null;
 };
 
@@ -85,7 +87,7 @@ async function saveFilm(
   supabase: SupabaseClient,
   formData: FormData,
   titleId: number,
-  { watchedAt, mood, note, privateNote }: Shared,
+  { watchedAt, mood, note, longNote, privateNote }: Shared,
 ): Promise<EntryFormState> {
   const atCinema = field.checkbox(formData, "at_cinema");
   const { data: saved, error } = await supabase
@@ -97,6 +99,7 @@ async function saveFilm(
       rating: field.rating(formData, "rating"),
       mood,
       note,
+      long_note: longNote,
       is_rewatch: field.checkbox(formData, "is_rewatch"),
       at_cinema: atCinema,
       cinema_name: atCinema ? field.text(formData, "cinema_name", 80) : null,
@@ -117,7 +120,7 @@ async function saveSeries(
   formData: FormData,
   titleId: number,
   details: TitleDetails,
-  { watchedAt, mood, note, privateNote }: Shared,
+  { watchedAt, mood, note, longNote, privateNote }: Shared,
 ): Promise<EntryFormState> {
   const status = String(formData.get("status") ?? "");
   if (!STATUS_KEYS.has(status)) return { error: "Durum geçersiz." };
@@ -183,7 +186,7 @@ async function saveSeries(
   if (plan.finished.length > 0) {
     const { data: saved, error } = await supabase
       .from("watch_entries")
-      .insert(plan.finished.map((f) => ({ ...f, title_id: titleId, kind: "season", mood, note })))
+      .insert(plan.finished.map((f) => ({ ...f, title_id: titleId, kind: "season", mood, note, long_note: longNote })))
       .select("id");
     if (error || !saved) {
       logError("new-entry", error);

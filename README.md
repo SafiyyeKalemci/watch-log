@@ -19,14 +19,15 @@ single episode wouldn't last either, so series are tracked a season at a time.
 ## Features
 
 **Built**
-- **Mood heatmap:** the last six months, one square per day, colored by the feeling that day left;
+- **Mood heatmap:** the last year, one square per day with a thin line between months, colored by the feeling that day left;
   tap a day to see what was watched (like GitHub's contribution graph)
 - **Title pages:** poster, TMDB overview, cast and crew; for series, every season as a box colored
   by its mood (the one in progress dashed); for films, every viewing (cinema visits as tickets); my notes and the title's mood mix
 - **Journal home page:** the last seven days with handwritten-style notes, this month's page
   (films, seasons, hours, dominant mood, mood distribution) and the series I'm currently watching
 - **Fast logging:** TMDB search with posters; log a film, or finish a season of a series, with a
-  date (or "don't remember"), a mood, half-star ratings, a public note and a private note
+  date (or "don't remember"), a mood, half-star ratings, a short public note, an optional long note (shown in full on the
+  title page, with "devamını oku" in lists) and a private note
 - **"Continue watching":** one tap opens a series I'm watching, ready to finish its season or start
   the next
 - **Cinema visits as tickets:** films seen at the cinema are drawn as ticket stubs
@@ -34,6 +35,8 @@ single episode wouldn't last either, so series are tracked a season at a time.
   dropped), the season in progress, the seasons finished and an overall rating; tap a season to
   cycle it through "watching" and "finished", or mark the whole series watched at once. Seasons
   finished together show up as one line ("1.–8. sezon")
+- **Trailers and IMDb:** title pages link to the trailer on YouTube (a ▶ on the poster) and to IMDb,
+  both found through TMDB
 - **Watch time:** episode counts and runtimes come from TMDB, so finished seasons and films add up
   to episodes and hours
 - **Summaries:** a page for every month (films and series side by side, a mood calendar you can
@@ -54,7 +57,7 @@ single episode wouldn't last either, so series are tracked a season at a time.
   private notes never leave the database for visitors
 
 **Planned**
-- A mobile and tablet pass over every page, then going live on Vercel
+- Going live on Vercel
 - AI features: mood suggestions from notes, written monthly summaries, "left you feeling similar" recommendations
 
 ## Tech stack

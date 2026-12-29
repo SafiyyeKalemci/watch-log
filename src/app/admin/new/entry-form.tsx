@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
+import { LongNoteField } from "@/components/long-note-field";
 import { MoodPicker } from "@/components/mood-picker";
 import { Poster } from "@/components/poster";
 import { StarPicker } from "@/components/star-picker";
@@ -380,6 +381,7 @@ export function EntryForm() {
               placeholder="aklında kalan bir şey…"
               className="resize-none rounded-xl border border-line bg-card px-3 py-1.5 font-hand text-2xl leading-[30px] outline-none [background-image:repeating-linear-gradient(transparent_0_29px,#EAE1D2_29px_30px)] focus:border-ink-soft"
             />
+            <LongNoteField />
             {showPrivate ? (
               <>
                 <label htmlFor="private_note" className="mt-2 text-sm font-bold">

@@ -16,7 +16,7 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Edit and delete entries; series status (watching, completed, dropped)
 - [x] Site header and footer; placeholder pages for upcoming sections
 
-## Phase 2 · The public journal
+## Phase 2 · The public journal ✅
 - [x] Home page: the last seven days and the mood heatmap (tap a day to see what was watched)
 - [x] Title page: details, my seasons colored by mood, my notes
 - [x] Archive: poster grid with filters (type, mood, year watched) and sorting, kept in the URL
@@ -30,6 +30,17 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Monthly page: films and series side by side, a mood calendar (tap a day), mood mix, what was finished, a note
 - [x] Yearly wrap-up ("so far" while the year runs): month-by-month moods, top ratings, finished series, cinema tickets
 - [x] Mobile and tablet pass over every page
+
+## Phase 2.5 · Polish before launch
+- [x] Trailer (YouTube) and IMDb links on title pages, found through TMDB
+- [x] Heatmap shows a whole year, with a thin line between months
+- [x] Long note on an entry, shown on its title page; "devamını oku" on shortened notes
+- [ ] Suggestion form: 750-character limit with a counter, word filter, no links; XSS and SQL injection tests
+- [ ] Home viewings as torn notebook-page cards (cinema visits stay tickets)
+- [ ] My own lists ("üzgünken izlenecekler"), each public or private
+- [ ] Country and language mix in the summaries, from TMDB
+- [ ] Series status from TMDB (ongoing / ended) and a "new season is out" notice
+- [ ] Backdrop image behind the title page header
 
 ## Tests
 - [x] Unit tests (Vitest) for dates, form validation, season tracking, heatmap and archive logic
@@ -52,5 +63,7 @@ Where watch-log is and where it is going. Checked items are done.
 - [ ] "Left you feeling similar" recommendations (embeddings with pgvector)
 
 ## Later
+- [ ] Actor pages: everything I watched with them
+- [ ] Similar titles on title pages, one tap to add to the watchlist
 - [ ] Turkish / English interface
 - [ ] Dark "night notebook" theme

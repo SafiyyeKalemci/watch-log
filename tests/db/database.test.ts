@@ -394,6 +394,20 @@ describe.skipIf(!url)("database security", () => {
       expect(await insert("'movie', null, null, null, null, null, false, 'Salon 4'")).toBe(CHECK_VIOLATION); // cinema name needs at_cinema
     });
 
+    it("keeps the long note under 5000 characters", async () => {
+      const longNote = (n: number) =>
+        errorCode(
+          `insert into watch_entries (user_id, title_id, kind, long_note) values ('${OWNER}', ${titleId}, 'movie', repeat('a', ${n}))`,
+        );
+      await db.query("begin");
+      try {
+        expect(await longNote(5000)).toBeUndefined();
+      } finally {
+        await db.query("rollback");
+      }
+      expect(await longNote(5001)).toBe(CHECK_VIOLATION);
+    });
+
     it("lets a season be finished only once, unless it is a rewatch", async () => {
       await db.query("begin");
       try {

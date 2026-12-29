@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { HeatDay, HeatWeek } from "@/lib/journal-build";
 import { longDate } from "@/lib/dates";
 import { getMood, MOODS } from "@/lib/moods";
 import { seasonsLabel } from "@/lib/seasons";
 import { MoodChip } from "./mood-chip";
+import { NotePreview } from "./note-preview";
 import { Poster } from "./poster";
 import { Stars } from "./stars";
 
@@ -44,9 +45,9 @@ export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: 
   return (
     <div>
       <div className="flex gap-3">
-        <div aria-hidden className="flex shrink-0 flex-col gap-[5px] pt-6 text-xs text-ink-soft">
+        <div aria-hidden className="flex shrink-0 flex-col gap-1 pt-[23px] text-[11px] text-ink-soft md:gap-[3px]">
           {DAY_LABELS.map((label, i) => (
-            <span key={i} className="h-6 leading-6">
+            <span key={i} className="h-[18px] leading-[18px] md:h-3 md:leading-3">
               {label}
             </span>
           ))}
@@ -54,31 +55,38 @@ export function Heatmap({ weeks, initialDay }: { weeks: HeatWeek[]; initialDay: 
         <div
           ref={scroller}
           role="group"
-          aria-label="Son 6 ayın duygu haritası. Bir güne dokunarak o gün izlenenleri gör."
-          className="flex min-w-0 gap-[5px] overflow-x-auto p-0.5 pb-1"
+          aria-label="Son bir yılın duygu haritası. Bir güne dokunarak o gün izlenenleri gör."
+          className="flex min-w-0 gap-1 overflow-x-auto p-0.5 pb-1 md:gap-[3px]"
         >
-          {weeks.map((week) => (
-            <div key={week.days[0].date} className="flex shrink-0 flex-col gap-[5px]">
-              <span className="h-[19px] whitespace-nowrap text-xs text-ink-soft">{week.label}</span>
-              {week.days.map((day) =>
-                day.state === "future" ? (
-                  <span key={day.date} aria-hidden className="block h-6 w-6 rounded-[5px]" style={cellStyle(day)} />
-                ) : (
-                  <button
-                    key={day.date}
-                    type="button"
-                    title={day.tooltip}
-                    aria-label={day.tooltip}
-                    aria-pressed={day.date === selected}
-                    onClick={() => setSelected(day.date)}
-                    className={`block h-6 w-6 rounded-[5px] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
-                      day.date === selected ? "outline-2 outline-offset-1 outline-ink" : ""
-                    }`}
-                    style={cellStyle(day)}
-                  />
-                ),
-              )}
-            </div>
+          {weeks.map((week, i) => (
+            <Fragment key={week.days[0].date}>
+              {/* A thin line before each week that starts a new month */}
+              {i > 0 && week.label && <span aria-hidden className="mt-[19px] w-px shrink-0 bg-[#B9AE9C]" />}
+              <div className="flex shrink-0 flex-col gap-1 md:gap-[3px]">
+                {/* The month name may run over the next weeks without widening this one */}
+                <span className="relative h-[19px]">
+                  <span className="absolute left-0 top-0 whitespace-nowrap text-xs text-ink-soft">{week.label}</span>
+                </span>
+                {week.days.map((day) =>
+                  day.state === "future" ? (
+                    <span key={day.date} aria-hidden className="block h-[18px] w-[18px] md:h-3 md:w-3 rounded-[3px]" style={cellStyle(day)} />
+                  ) : (
+                    <button
+                      key={day.date}
+                      type="button"
+                      title={day.tooltip}
+                      aria-label={day.tooltip}
+                      aria-pressed={day.date === selected}
+                      onClick={() => setSelected(day.date)}
+                      className={`block h-[18px] w-[18px] md:h-3 md:w-3 rounded-[3px] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
+                        day.date === selected ? "outline-2 outline-offset-1 outline-ink" : ""
+                      }`}
+                      style={cellStyle(day)}
+                    />
+                  ),
+                )}
+              </div>
+            </Fragment>
           ))}
         </div>
       </div>
@@ -137,11 +145,7 @@ export function DayPanel({ day, className = "mt-5" }: { day: HeatDay; className?
                       {/* Phones: the mood goes under the title instead of squeezing it */}
                       <MoodChip mood={e.mood} className="sm:hidden" />
                     </span>
-                    {e.note && (
-                      <span className="block truncate font-hand text-xl" style={{ color: mood?.fg ?? "#625C6E" }}>
-                        {e.note}
-                      </span>
-                    )}
+                    <NotePreview note={e.note} more={e.more} color={mood?.fg ?? "#625C6E"} />
                   </span>
                   <MoodChip mood={e.mood} className="hidden shrink-0 sm:inline" />
                 </Link>

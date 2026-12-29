@@ -4,15 +4,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MoodChip } from "@/components/mood-chip";
 import { PageShell } from "@/components/page-shell";
-import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
 import { Ticket } from "@/components/ticket";
+import { TitlePoster } from "@/components/title-poster";
 import { getTitlePage, type TitleEntry, type TitlePageData } from "@/lib/data/title";
 import { longDate } from "@/lib/dates";
 import { shortDate } from "@/lib/format";
 import { getMood, MOODS } from "@/lib/moods";
 import { statusLabel } from "@/lib/show-status";
-import { seasonStates, type Season } from "@/lib/seasons";
+import { groupSeasonEntries, seasonsLabel, seasonStates, type Season } from "@/lib/seasons";
 import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Yapım · watch-log" };
@@ -42,7 +42,10 @@ async function TitleView({ params }: { params: Promise<{ id: string }> }) {
   if (!page) notFound();
 
   const isTv = page.type === "tv";
-  const notes = page.entries.filter((e) => e.note);
+  // Seasons finished together share their notes: show them once
+  const notes = groupSeasonEntries(
+    page.entries.filter((e) => e.note || e.long_note).map((e) => ({ ...e, title_id: page.id })),
+  );
 
   return (
     <>
@@ -67,14 +70,22 @@ async function TitleView({ params }: { params: Promise<{ id: string }> }) {
                 {notes.map((e) => {
                   const mood = getMood(e.mood);
                   return (
-                    <li key={e.id} className="flex items-baseline gap-4 py-2.5">
-                      <span className="w-28 shrink-0 text-sm font-bold" style={{ color: mood?.fg ?? "#625C6E" }}>
-                        {e.kind === "season" ? `${e.season}. sezon · ` : ""}
+                    <li key={e.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-4">
+                      <span className="shrink-0 text-sm font-bold sm:w-32" style={{ color: mood?.fg ?? "#625C6E" }}>
+                        {e.kind === "season" ? `${seasonsLabel(e.seasons)} · ` : ""}
                         {shortDate(e.watched_at)}
                       </span>
-                      <span className="font-hand text-2xl" style={{ color: mood?.fg ?? "#625C6E" }}>
-                        {e.note}
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        {e.note && (
+                          <p className="font-hand text-2xl" style={{ color: mood?.fg ?? "#625C6E" }}>
+                            {e.note}
+                          </p>
+                        )}
+                        {/* The long note, in full: keeps the line breaks it was written with */}
+                        {e.long_note && (
+                          <p className="mt-2 whitespace-pre-line font-serif text-[17px] leading-relaxed">{e.long_note}</p>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
@@ -125,10 +136,13 @@ function Hero({ page }: { page: TitlePageData }) {
   return (
     <section className="paper-dots relative flex flex-wrap gap-8 rounded-2xl border border-line p-6 sm:p-8">
       <span aria-hidden className="washi -top-2.5 left-14 w-28 -rotate-3 bg-[#9EC3EA]" />
-      <div className="mx-auto shrink-0 -rotate-[1.5deg] sm:mx-0">
-        {/* Smaller on phones, so the title is visible without scrolling */}
-        <Poster path={page.posterPath} title={page.title} width={200} className="h-auto w-[140px] sm:w-[200px]" />
-      </div>
+      {/* Smaller on phones, so the title is visible without scrolling */}
+      <TitlePoster
+        title={page.title}
+        posterPath={page.posterPath}
+        trailerKey={d?.trailerKey ?? null}
+        imdbId={d?.imdbId ?? null}
+      />
       <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
         <div>
           <p className="text-xs font-bold tracking-[0.15em] text-ink-soft">

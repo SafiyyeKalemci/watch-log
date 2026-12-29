@@ -22,6 +22,7 @@ export type SearchResult = {
 };
 
 import { seasonMinutes, type Season } from "./seasons";
+import { pickTrailer, type RawVideo } from "./videos";
 
 export type { Season } from "./seasons";
 
@@ -34,6 +35,10 @@ export type TitleDetails = SearchResult & {
   seasons: Season[];
   /** Series creators (empty for films) */
   createdBy: string[];
+  /** YouTube key of the best trailer, if any */
+  trailerKey: string | null;
+  /** "tt1234567", if TMDB knows it */
+  imdbId: string | null;
 };
 
 export type Credits = {
@@ -57,6 +62,9 @@ type RawTitle = {
   episode_run_time?: number[];
   seasons?: { season_number: number; name: string; episode_count: number }[];
   created_by?: { name: string }[];
+  imdb_id?: string | null;
+  external_ids?: { imdb_id?: string | null };
+  videos?: { results?: RawVideo[] };
 };
 
 async function tmdb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
@@ -110,7 +118,11 @@ export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<
   "use cache";
   cacheLife("days");
 
-  const raw = await tmdb<RawTitle>(`/${type}/${tmdbId}`);
+  // One request: details plus trailers (Turkish, English or no language) and the IMDb id
+  const raw = await tmdb<RawTitle>(`/${type}/${tmdbId}`, {
+    append_to_response: "videos,external_ids",
+    include_video_language: "tr,en,null",
+  });
 
   return {
     ...toSearchResult(raw, type),
@@ -124,6 +136,8 @@ export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<
             .map((s) => ({ number: s.season_number, name: s.name, episodeCount: s.episode_count }))
         : [],
     createdBy: (raw.created_by ?? []).map((c) => c.name),
+    trailerKey: pickTrailer(raw.videos?.results ?? []),
+    imdbId: raw.imdb_id || raw.external_ids?.imdb_id || null,
   };
 }
 

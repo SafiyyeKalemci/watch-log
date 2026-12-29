@@ -3,12 +3,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Heatmap } from "@/components/heatmap";
 import { MoodChip } from "@/components/mood-chip";
+import { NotePreview } from "@/components/note-preview";
 import { PageShell } from "@/components/page-shell";
 import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
 import { Ticket } from "@/components/ticket";
 import { getJournal, type Journal, type JournalItem } from "@/lib/data/journal";
 import { longDate } from "@/lib/dates";
+import { hasMore } from "@/lib/journal-build";
 import { getMood } from "@/lib/moods";
 import { seasonsLabel } from "@/lib/seasons";
 import { logError } from "@/lib/log";
@@ -45,7 +47,7 @@ async function JournalView() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-hand text-2xl text-ink-soft">{longDate(journal.today)}</p>
-            <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">Son 6 ay nasıl hissettirdi?</h1>
+            <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">Son bir yıl nasıl hissettirdi?</h1>
           </div>
           <p className="text-sm text-ink-soft">
             {stats.days} gün izleme · {stats.films} film · {stats.series} dizi, {stats.seasons} sezon
@@ -119,11 +121,7 @@ function EntryRow({ entry: e }: { entry: JournalItem }) {
           {/* Phones: the mood goes under the title instead of squeezing it */}
           <MoodChip mood={e.mood} className="sm:hidden" />
         </p>
-        {e.note && (
-          <p className="truncate font-hand text-xl" style={{ color: mood?.fg ?? "#625C6E" }}>
-            {e.note}
-          </p>
-        )}
+        <NotePreview note={e.note} more={hasMore(e)} color={mood?.fg ?? "#625C6E"} />
       </div>
       <MoodChip mood={e.mood} className="hidden shrink-0 sm:inline" />
     </div>

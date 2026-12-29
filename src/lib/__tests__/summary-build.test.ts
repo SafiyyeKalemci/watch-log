@@ -25,6 +25,7 @@ function film(watched_at: string, over: Partial<SummaryEntry> = {}): SummaryEntr
     rating: null,
     mood: null,
     note: null,
+    long_note: null,
     at_cinema: false,
     cinema_name: null,
     created_at: `${watched_at}T20:00:00Z`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildJournal, HEATMAP_WEEKS, heatmapStart, type JournalEntry } from "../journal-build";
+import { buildJournal, HEATMAP_WEEKS, hasMore, heatmapStart, type JournalEntry } from "../journal-build";
 import type { MoodKey } from "../moods";
 
 const TODAY = "2026-12-08"; // a Tuesday
@@ -16,6 +16,7 @@ function entry(watched_at: string, over: Partial<JournalEntry> = {}): JournalEnt
     rating: null,
     mood: null,
     note: null,
+    long_note: null,
     at_cinema: false,
     cinema_name: null,
     created_at: `${watched_at}T20:00:0${id % 10}Z`,
@@ -32,11 +33,11 @@ const day = (j: ReturnType<typeof buildJournal>, date: string) => days(j).find((
 describe("heatmap layout", () => {
   const journal = buildJournal([], TODAY, []);
 
-  it("has 26 full weeks starting on a Monday", () => {
+  it("has 53 full weeks (about a year) starting on a Monday", () => {
     expect(journal.heatmap).toHaveLength(HEATMAP_WEEKS);
     expect(journal.heatmap.every((w) => w.days.length === 7)).toBe(true);
     expect(journal.heatmap[0].days[0].date).toBe(heatmapStart(TODAY));
-    expect(heatmapStart(TODAY)).toBe("2026-06-15"); // a Monday, 25 weeks before this week's Monday
+    expect(heatmapStart(TODAY)).toBe("2025-12-08"); // a Monday, 52 weeks before this week's Monday
   });
 
   it("ends with the current week, later days marked as future", () => {
@@ -48,7 +49,14 @@ describe("heatmap layout", () => {
 
   it("labels a week only when its month changes", () => {
     const labels = journal.heatmap.map((w) => w.label).filter(Boolean);
-    expect(labels).toEqual(["Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]);
+    expect(labels).toEqual(["Ara", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]);
+  });
+
+  it("drops the first month name when it would run into the next one", () => {
+    // 30 Dec 2026: the map starts on 29 Dec 2025, a week before January
+    const labels = buildJournal([], "2026-12-30", []).heatmap.map((w) => w.label);
+    expect(labels[0]).toBe("");
+    expect(labels[1]).toBe("Oca");
   });
 });
 
@@ -150,5 +158,14 @@ describe("recent entries and the opening day", () => {
 
   it("opens on today when the journal is empty", () => {
     expect(buildJournal([], TODAY, []).selectedDay).toBe(TODAY);
+  });
+});
+
+describe("hasMore", () => {
+  it("is true for a long note or a short note too long to show whole", () => {
+    expect(hasMore({ note: "kısa", long_note: null })).toBe(false);
+    expect(hasMore({ note: null, long_note: "uzun bir yazı" })).toBe(true);
+    expect(hasMore({ note: "a".repeat(141) })).toBe(true);
+    expect(hasMore({ note: "a".repeat(140) })).toBe(false);
   });
 });

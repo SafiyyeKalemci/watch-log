@@ -15,6 +15,7 @@ export type TitleEntry = {
   rating: number | null;
   mood: MoodKey | null;
   note: string | null;
+  long_note: string | null;
   at_cinema: boolean;
   cinema_name: string | null;
   is_rewatch: boolean;
@@ -63,7 +64,7 @@ export async function getTitlePage(id: number): Promise<TitlePageData | null> {
   const [entriesResult, showResult] = await Promise.all([
     supabase
       .from("watch_entries")
-      .select("id, kind, season, started_at, watched_at, rating, mood, note, at_cinema, cinema_name, is_rewatch, created_at")
+      .select("id, kind, season, started_at, watched_at, rating, mood, note, long_note, at_cinema, cinema_name, is_rewatch, created_at")
       .eq("title_id", id)
       .order("watched_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false }),

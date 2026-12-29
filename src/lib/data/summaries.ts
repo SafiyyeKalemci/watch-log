@@ -26,7 +26,7 @@ async function entriesBetween(from: string, to: string): Promise<SummaryEntry[]>
   const { data, error } = await createPublicClient()
     .from("watch_entries")
     .select(
-      "id, title_id, kind, season, watched_at, rating, mood, note, at_cinema, cinema_name, created_at, titles(title, poster_path, type, genres, tmdb_id, runtime)",
+      "id, title_id, kind, season, watched_at, rating, mood, note, long_note, at_cinema, cinema_name, created_at, titles(title, poster_path, type, genres, tmdb_id, runtime)",
     )
     .gte("watched_at", from)
     .lt("watched_at", to)

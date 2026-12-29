@@ -1,4 +1,5 @@
 import { shortDate } from "@/lib/format";
+import { hasMore } from "@/lib/journal-build";
 import { getMood } from "@/lib/moods";
 import { MoodChip } from "./mood-chip";
 import { Poster } from "./poster";
@@ -9,6 +10,7 @@ export type TicketData = {
   rating: number | null;
   mood: string | null;
   note: string | null;
+  long_note?: string | null;
   cinema_name: string | null;
   titles: { title: string; poster_path: string | null };
 };
@@ -38,6 +40,7 @@ export function Ticket({ entry: e }: { entry: TicketData }) {
             </p>
             <p className="truncate font-bold text-ink sm:font-serif sm:text-xl sm:font-normal">{e.titles.title}</p>
             {e.note && <p className="truncate font-hand text-lg leading-snug sm:text-xl">{e.note}</p>}
+            {hasMore(e) && <p className="text-xs font-bold">devamını oku →</p>}
           </div>
         </div>
         <div

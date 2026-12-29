@@ -33,7 +33,7 @@ async function EditEntry({ params }: { params: Promise<{ id: string }> }) {
   const { data } = await supabase
     .from("watch_entries")
     .select(
-      "id, kind, season, started_at, watched_at, rating, mood, note, is_rewatch, at_cinema, cinema_name, titles(type, tmdb_id, title, poster_path, year), private_notes(note)",
+      "id, kind, season, started_at, watched_at, rating, mood, note, long_note, is_rewatch, at_cinema, cinema_name, titles(type, tmdb_id, title, poster_path, year), private_notes(note)",
     )
     .eq("id", entryId)
     .maybeSingle();

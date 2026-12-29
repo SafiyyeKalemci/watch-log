@@ -9,7 +9,8 @@ import { getMood, MOODS, type MoodKey } from "./moods";
 import { groupSeasonEntries, seasonsLabel, type Grouped } from "./seasons";
 import type { ShowSummary } from "./data/shows";
 
-export const HEATMAP_WEEKS = 26;
+/** About a year: 53 weeks, so the same week last year is still on the map */
+export const HEATMAP_WEEKS = 53;
 
 export type JournalEntry = {
   id: number;
@@ -20,6 +21,7 @@ export type JournalEntry = {
   rating: number | null;
   mood: MoodKey | null;
   note: string | null;
+  long_note: string | null;
   at_cinema: boolean;
   cinema_name: string | null;
   created_at: string;
@@ -45,6 +47,8 @@ export type DayEntry = {
   rating: number | null;
   mood: MoodKey | null;
   note: string | null;
+  /** There is more to read on the title page */
+  more: boolean;
   atCinema: boolean;
 };
 
@@ -106,6 +110,14 @@ export function totals(entries: JournalEntry[]): Totals {
   };
 }
 
+/** Short notes longer than this get cut in lists, so they link to "devamını oku" */
+export const NOTE_PREVIEW_CHARS = 140;
+
+/** True when a list line can't show everything: a long note, or a short note that gets cut */
+export function hasMore(e: { note: string | null; long_note?: string | null }): boolean {
+  return Boolean(e.long_note) || (e.note?.length ?? 0) > NOTE_PREVIEW_CHARS;
+}
+
 /** First day (a Monday) of the heatmap that ends with the week of `today` */
 export function heatmapStart(today: string): string {
   const thisMonday = addDays(today, -weekdayIndex(today));
@@ -134,6 +146,7 @@ function toDayEntry(e: JournalItem): DayEntry {
     rating: e.rating,
     mood: e.mood,
     note: e.note,
+    more: hasMore(e),
     atCinema: e.at_cinema,
   };
 }
@@ -186,6 +199,9 @@ export function buildJournal(entries: JournalEntry[], today: string, watching: S
     heatmap.push({ label: month !== lastMonth ? month : "", days });
     lastMonth = month;
   }
+  // The first column's month would run into the next one when it lasts under three weeks
+  const nextLabel = heatmap.findIndex((w, i) => i > 0 && w.label);
+  if (nextLabel > 0 && nextLabel < 3) heatmap[0].label = "";
 
   const monthEntries = entries.filter((e) => e.watched_at.startsWith(today.slice(0, 7)));
   const weekAgo = addDays(today, -6);
