@@ -11,6 +11,11 @@ export type Suggestion = {
   name: string | null;
 };
 
+import { hasLink, hasRudeWord } from "./word-filter";
+
+/** The longest suggestion, in characters (the database has the same limit) */
+export const SUGGESTION_MAX = 750;
+
 /** Faster than this and it's a bot, not a person typing */
 export const MIN_FILL_MS = 3000;
 
@@ -38,14 +43,18 @@ export function parseSuggestion(formData: FormData): ParsedSuggestion {
 
   const message = String(formData.get("message") ?? "").trim();
   if (message.length < 3) return { status: "invalid", error: "Biraz daha yazar mısın?" };
-  if (message.length > 1000) return { status: "invalid", error: "Öneri en fazla 1000 karakter olabilir." };
+  if (message.length > SUGGESTION_MAX) {
+    return { status: "invalid", error: `Öneri en fazla ${SUGGESTION_MAX} karakter olabilir.` };
+  }
 
-  return {
-    status: "ok",
-    suggestion: {
-      kind,
-      message,
-      name: clean(formData, "name", 60),
-    },
-  };
+  const name = clean(formData, "name", 60);
+  const text = `${message} ${name ?? ""}`;
+  if (hasLink(text)) {
+    return { status: "invalid", error: "Mesaja bağlantı eklenemez; film ya da dizinin adını yazman yeterli." };
+  }
+  if (hasRudeWord(text)) {
+    return { status: "invalid", error: "Mesajında uygun olmayan bir kelime var, değiştirip tekrar dener misin?" };
+  }
+
+  return { status: "ok", suggestion: { kind, message, name } };
 }

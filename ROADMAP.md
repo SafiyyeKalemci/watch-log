@@ -35,7 +35,7 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Trailer (YouTube) and IMDb links on title pages, found through TMDB
 - [x] Heatmap shows a whole year, with a thin line between months
 - [x] Long note on an entry, shown on its title page; "devamını oku" on shortened notes
-- [ ] Suggestion form: 750-character limit with a counter, word filter, no links; XSS and SQL injection tests
+- [x] Suggestion form: 750-character limit with a counter, word filter, no links; XSS and SQL injection tests
 - [ ] Home viewings as torn notebook-page cards (cinema visits stay tickets)
 - [ ] My own lists ("üzgünken izlenecekler"), each public or private
 - [ ] Country and language mix in the summaries, from TMDB

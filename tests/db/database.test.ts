@@ -212,10 +212,24 @@ describe.skipIf(!url)("database security", () => {
       });
     });
 
-    it("checks the message length", async () => {
+    it("checks the message length: 3 to 750 characters", async () => {
       expect(await as("anon", null, () => errorCode("insert into suggestions (kind, message) values ('site', 'hi')"))).toBe(
         CHECK_VIOLATION,
       );
+      expect(await as("anon", null, () => errorCode("insert into suggestions (kind, message) values ('site', repeat('a', 750))"))).toBeUndefined();
+      expect(await as("anon", null, () => errorCode("insert into suggestions (kind, message) values ('site', repeat('a', 751))"))).toBe(
+        CHECK_VIOLATION,
+      );
+    });
+
+    it("stores an SQL injection attempt as plain text and runs none of it", async () => {
+      // The app sends values separately from the query, as here; the database never reads them as SQL
+      const attack = "x'); drop table suggestions; --";
+      await as("authenticated", OWNER, async () => {
+        await send(attack);
+        expect((await db.query("select message from suggestions")).rows).toEqual([{ message: attack }]);
+      });
+      expect((await db.query("select to_regclass('public.suggestions') as t")).rows[0].t).toBe("suggestions");
     });
 
     it("stops after 20 suggestions in an hour", async () => {

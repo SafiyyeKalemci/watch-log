@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { SUGGESTION_MAX } from "@/lib/suggestion";
 import { sendSuggestion, type SuggestionState } from "./actions";
 
 const initialState: SuggestionState = { status: "idle", message: null };
@@ -11,6 +12,7 @@ const inputClass =
 export function SuggestionForm() {
   const [state, formAction, pending] = useActionState(sendSuggestion, initialState);
   const [kind, setKind] = useState<"watch" | "site">("watch");
+  const [length, setLength] = useState(0);
   // When the form appeared; read only in event handlers (never while rendering)
   const shownAt = useRef(0);
   useEffect(() => {
@@ -60,12 +62,18 @@ export function SuggestionForm() {
       </fieldset>
 
       <label className="flex flex-col gap-1.5 text-sm font-bold">
-        {kind === "watch" ? "Ne izlemeliyim, neden?" : "Ne eklenebilir, ne daha iyi olabilir?"}
+        <span className="flex items-baseline justify-between gap-2">
+          {kind === "watch" ? "Ne izlemeliyim, neden?" : "Ne eklenebilir, ne daha iyi olabilir?"}
+          <span className="shrink-0 text-xs font-normal text-ink-soft" aria-live="polite">
+            {length} / {SUGGESTION_MAX}
+          </span>
+        </span>
         <textarea
           name="message"
           required
           minLength={3}
-          maxLength={1000}
+          maxLength={SUGGESTION_MAX}
+          onChange={(e) => setLength(e.target.value.length)}
           rows={4}
           className="resize-none rounded-xl border border-line bg-card px-3 py-2 font-hand text-2xl leading-[30px] font-normal outline-none [background-image:repeating-linear-gradient(transparent_0_29px,#EAE1D2_29px_30px)] focus:border-ink-soft"
         />

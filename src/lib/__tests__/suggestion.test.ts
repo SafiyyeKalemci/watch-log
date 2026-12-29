@@ -31,7 +31,25 @@ describe("parseSuggestion", () => {
   it("asks for a kind and a real message", () => {
     expect(parseSuggestion(form({ ...valid, kind: "other" }))).toMatchObject({ status: "invalid" });
     expect(parseSuggestion(form({ ...valid, message: " hi " }))).toMatchObject({ status: "invalid" });
-    expect(parseSuggestion(form({ ...valid, message: "x".repeat(1001) }))).toMatchObject({ status: "invalid" });
+    expect(parseSuggestion(form({ ...valid, message: "x".repeat(750) })).status).toBe("ok");
+    expect(parseSuggestion(form({ ...valid, message: "x".repeat(751) }))).toMatchObject({ status: "invalid" });
+  });
+
+  it("turns away links and rude words, in the message or the name", () => {
+    expect(parseSuggestion(form({ ...valid, message: "şuna bak www.example.com" }))).toMatchObject({
+      status: "invalid",
+      error: expect.stringContaining("bağlantı"),
+    });
+    expect(parseSuggestion(form({ ...valid, name: "s1kt1r" }))).toMatchObject({
+      status: "invalid",
+      error: expect.stringContaining("uygun olmayan"),
+    });
+  });
+
+  it("keeps code-looking text as plain text (React shows it, never runs it)", () => {
+    const message = "<script>alert('x')</script>'; drop table suggestions; --";
+    const result = parseSuggestion(form({ ...valid, message }));
+    expect(result.status === "ok" && result.suggestion.message).toBe(message);
   });
 
   it("keeps people anonymous unless they write a name", () => {

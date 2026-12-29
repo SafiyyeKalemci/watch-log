@@ -49,7 +49,8 @@ single episode wouldn't last either, so series are tracked a season at a time.
 - **About page:** the story of the *seyir defteri*, the seven moods, how it's built and a live
   counter of what's in the log
 - **Anonymous suggestions:** visitors can suggest something to watch or a change to the site,
-  guarded against spam by a hidden honeypot field, a minimum fill time and a database rate limit
+  up to 750 characters, guarded against spam by a hidden honeypot field, a minimum fill time and a
+  database rate limit; messages with links or rude words (Turkish and English) are turned away
 - **Activity log (owner only):** every entry, series status change, watchlist change and
   suggestion, written by database triggers so nothing slips through; kept for six months
 - **Edit and delete** any entry, with a two-step delete
@@ -141,6 +142,15 @@ npm run dev
 ```
 
 Open http://localhost:3000. Sign in at `/login`.
+
+## Security notes
+
+- **XSS:** everything people type is rendered by React as text, never as HTML (no
+  `dangerouslySetInnerHTML` anywhere), so a `<script>` in a suggestion shows up as letters.
+- **SQL injection:** the app never builds SQL from strings; Supabase sends every value separately
+  from the query. A test stores `x'); drop table suggestions; --` and checks it comes back as text.
+- **Row Level Security** on every table, plus explicit grants: visitors can read the journal and
+  send a suggestion, nothing more. The secret Supabase key is never used by the app.
 
 ## Testing
 
