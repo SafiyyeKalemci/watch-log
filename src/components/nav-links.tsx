@@ -35,7 +35,7 @@ function Menu({ pathname }: { pathname: string | null }) {
 
   return (
     <>
-      <div className="hidden flex-wrap items-baseline gap-x-5 gap-y-2 md:flex">
+      <div className="hidden flex-wrap items-baseline gap-x-3.5 gap-y-2 md:flex lg:gap-x-5">
         {LINKS.map(({ href, label }) => {
           const active = isActive(pathname, href);
           return (

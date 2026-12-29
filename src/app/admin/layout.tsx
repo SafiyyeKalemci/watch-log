@@ -9,7 +9,11 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-5 pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#EAE2D4] p-1.5">
-        <nav aria-label="Yönetim menüsü" className="flex flex-wrap gap-1">
+        {/* Phones: one row of tabs that scrolls sideways; wider screens: they wrap */}
+        <nav
+          aria-label="Yönetim menüsü"
+          className="-mx-1.5 flex w-[calc(100%+0.75rem)] gap-1 overflow-x-auto px-1.5 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
           <Suspense fallback={null}>
             <TabsWithUnread />
           </Suspense>

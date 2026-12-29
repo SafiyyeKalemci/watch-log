@@ -7,11 +7,17 @@ import { NavLinks, NavLinksFallback } from "./nav-links";
 export function SiteHeader() {
   return (
     <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-x-6 gap-y-3 px-5 pt-7">
-      <Link href="/" className="flex items-baseline gap-3">
-        <span className="font-serif text-3xl tracking-tight">watch-log</span>
-        <span className="hidden font-hand text-2xl text-rose-ink min-[420px]:inline">seyir defteri</span>
+      {/* Tablets: "seyir defteri" sits under the name so the menu fits on one line; wide screens: beside it */}
+      <Link
+        href="/"
+        className="flex shrink-0 items-baseline gap-3 md:max-lg:flex-col md:max-lg:items-start md:max-lg:gap-0"
+      >
+        <span className="whitespace-nowrap font-serif text-3xl tracking-tight">watch-log</span>
+        <span className="hidden whitespace-nowrap font-hand text-2xl text-rose-ink min-[420px]:inline md:max-lg:-mt-1 md:max-lg:leading-none">
+          seyir defteri
+        </span>
       </Link>
-      <nav aria-label="Ana menü" className="flex items-center gap-x-5 gap-y-2 text-[15px] font-semibold">
+      <nav aria-label="Ana menü" className="flex items-center gap-x-3 gap-y-2 text-[15px] font-semibold lg:gap-x-5">
         <Suspense fallback={<NavLinksFallback />}>
           <NavLinks />
         </Suspense>

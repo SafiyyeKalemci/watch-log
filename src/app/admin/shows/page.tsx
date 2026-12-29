@@ -62,6 +62,12 @@ async function ShowList() {
                         {s.seasons ? ` / ${s.seasons.length}` : ""} sezon bitti
                         {s.currentSeason ? ` · ${s.currentSeason}. sezondasın` : ""}
                       </span>
+                      {/* Phones: the rating goes under the progress instead of squeezing the title */}
+                      {s.rating && (
+                        <span className="mt-0.5 block sm:hidden">
+                          <Stars rating={s.rating} />
+                        </span>
+                      )}
                     </span>
                     {s.seasons?.length ? (
                       <span aria-hidden className="hidden h-2 w-24 overflow-hidden rounded-full bg-line sm:block">
@@ -71,7 +77,11 @@ async function ShowList() {
                         />
                       </span>
                     ) : null}
-                    {s.rating && <Stars rating={s.rating} />}
+                    {s.rating && (
+                      <span className="hidden sm:inline">
+                        <Stars rating={s.rating} />
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
