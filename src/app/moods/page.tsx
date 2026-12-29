@@ -78,16 +78,19 @@ function MoodCard({ summary: s, active }: { summary: MoodSummary; active: boolea
         outlineOffset: 3,
       }}
     >
-      <div className="relative z-10 max-w-[70%]">
+      <div className="relative z-10 max-w-[62%] sm:max-w-[65%]">
         <p className="font-serif text-2xl">{mood.label}</p>
         <p className="mt-0.5 text-xs leading-snug">{mood.meaning}</p>
       </div>
       <p className="relative z-10 mt-3 text-xs font-bold">
-        {empty ? "henüz yok" : `${s.titleCount} yapım · ${s.entryCount} kayıt`}
+        {/* "2 yapım · 3 kez": a title can leave the same mood more than once */}
+        {empty
+          ? "henüz yok"
+          : `${s.titleCount} yapım${s.entryCount !== s.titleCount ? ` · ${s.entryCount} kez` : ""}`}
       </p>
 
-      {/* Up to three posters, fanned out in the corner */}
-      <div aria-hidden className="absolute -bottom-3 right-2 flex">
+      {/* Up to three posters (two on phones), fanned out in the top corner */}
+      <div aria-hidden className="absolute right-3 top-3 flex">
         {s.titles.slice(0, 3).map((t, i) =>
           t.posterPath ? (
             <Image
@@ -97,7 +100,9 @@ function MoodCard({ summary: s, active }: { summary: MoodSummary; active: boolea
               width={40}
               height={60}
               unoptimized
-              className="-ml-4 rounded-[3px] border-2 border-paper object-cover first:ml-0"
+              className={`-ml-3 h-auto w-[30px] rounded-[3px] border-2 border-paper object-cover first:ml-0 sm:-ml-4 sm:w-10 ${
+                i === 2 ? "hidden sm:block" : ""
+              }`}
               style={{ transform: `rotate(${[-8, 4, 12][i]}deg)` }}
             />
           ) : null,

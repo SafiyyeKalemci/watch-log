@@ -57,34 +57,49 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
         aria-label="Arşiv filtreleri"
         className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-paper px-3 py-2.5"
       >
-        {/* Type: one pill with three segments */}
-        <div className="flex rounded-full bg-[#EAE2D4] p-[3px]">
-          {(
-            [
-              ["all", "Hepsi"],
-              ["movie", "Film"],
-              ["tv", "Dizi"],
-            ] as const
-          ).map(([value, label]) => {
-            const active = filters.type === value;
-            return (
-              <Link
-                key={value}
-                href={hrefWith(filters, { type: value })}
-                scroll={false}
-                aria-current={active ? "true" : undefined}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-bold ${
-                  active ? "bg-ink text-paper" : "text-ink hover:text-ink-soft"
-                }`}
-              >
-                {label}
-              </Link>
-            );
-          })}
+        {/* Type: one pill with three segments; on phones "Temizle" sits beside it */}
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+          <div className="flex rounded-full bg-[#EAE2D4] p-[3px]">
+            {(
+              [
+                ["all", "Hepsi"],
+                ["movie", "Film"],
+                ["tv", "Dizi"],
+              ] as const
+            ).map(([value, label]) => {
+              const active = filters.type === value;
+              return (
+                <Link
+                  key={value}
+                  href={hrefWith(filters, { type: value })}
+                  scroll={false}
+                  aria-current={active ? "true" : undefined}
+                  className={`rounded-full px-3 py-1.5 text-[13px] font-bold sm:px-4 ${
+                    active ? "bg-ink text-paper" : "text-ink hover:text-ink-soft"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+          {filtered && (
+            <Link
+              href={hrefWith(filters, { type: "all", mood: null, year: null })}
+              scroll={false}
+              className="mr-1 flex h-9 shrink-0 items-center gap-1 rounded-xl px-1.5 text-xs font-bold text-rose-ink hover:underline sm:hidden"
+            >
+              Temizle <span aria-hidden>✕</span>
+            </Link>
+          )}
         </div>
 
-        {/* Moods: color dots; the chosen one gets a ring and its name */}
-        <div className="flex flex-wrap items-center gap-0.5 sm:gap-1" role="group" aria-label="Duygu">
+        {/* Moods: color dots; the chosen one gets a ring and its name (under the dot on phones) */}
+        <div
+          className={`flex flex-wrap items-center min-[400px]:gap-0.5 sm:gap-1 ${filters.mood ? "pb-3 sm:pb-0" : ""}`}
+          role="group"
+          aria-label="Duygu"
+        >
           {MOODS.map((m) => {
             const active = filters.mood === m.key;
             return (
@@ -95,7 +110,7 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
                 title={m.label}
                 aria-label={active ? `${m.label} (seçili, kaldırmak için dokun)` : m.label}
                 aria-current={active ? "true" : undefined}
-                className="flex h-9 w-9 items-center justify-center rounded-full sm:h-7 sm:w-7"
+                className="relative flex h-8 w-8 items-center justify-center rounded-full min-[400px]:h-9 min-[400px]:w-9 sm:h-7 sm:w-7"
               >
                 <span
                   className="block h-[18px] w-[18px] rounded-full transition-transform hover:scale-110"
@@ -105,23 +120,31 @@ async function Archive({ searchParams }: { searchParams: Promise<Record<string, 
                     outlineOffset: 2,
                   }}
                 />
+                {active && (
+                  <span
+                    className="absolute top-full whitespace-nowrap text-[11px] font-bold sm:hidden"
+                    style={{ color: m.fg }}
+                  >
+                    {m.label}
+                  </span>
+                )}
               </Link>
             );
           })}
           {filters.mood && (
-            <span className="ml-1 text-[13px] font-bold" style={{ color: getMood(filters.mood)?.fg }}>
+            <span className="ml-1 hidden text-[13px] font-bold sm:inline" style={{ color: getMood(filters.mood)?.fg }}>
               {getMood(filters.mood)?.label}
             </span>
           )}
         </div>
 
-        {/* Year and sort: dropdowns on the right */}
-        <div className="ml-auto flex items-center gap-1.5">
+        {/* Year and sort: dropdowns on the right; on phones, side by side at half width each */}
+        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-1.5">
           {filtered && (
             <Link
               href={hrefWith(filters, { type: "all", mood: null, year: null })}
               scroll={false}
-              className="flex h-9 items-center gap-1 rounded-xl px-2 text-[13px] font-bold text-rose-ink hover:underline"
+              className="hidden h-9 items-center gap-1 rounded-xl px-2 text-[13px] font-bold text-rose-ink hover:underline sm:flex"
             >
               Temizle <span aria-hidden>✕</span>
             </Link>

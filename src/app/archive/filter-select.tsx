@@ -14,7 +14,7 @@ export function FilterSelect({
 }) {
   const router = useRouter();
   return (
-    <label className="flex items-center">
+    <label className="flex min-w-0 items-center">
       <span className="sr-only">{label}</span>
       <select
         value={value}
@@ -22,7 +22,7 @@ export function FilterSelect({
           const option = options.find((o) => o.value === e.target.value);
           if (option) router.push(option.href, { scroll: false });
         }}
-        className="h-9 cursor-pointer rounded-xl border border-line bg-card pl-2.5 pr-1 text-[13px] font-semibold text-ink outline-none hover:border-ink-soft focus:border-ink-soft"
+        className="h-9 w-full min-w-0 cursor-pointer rounded-xl sm:w-auto border border-line bg-card pl-2.5 pr-1 text-[13px] font-semibold text-ink outline-none hover:border-ink-soft focus:border-ink-soft"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
