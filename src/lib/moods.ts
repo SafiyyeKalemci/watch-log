@@ -14,7 +14,7 @@ export const MOODS = [
   { key: "joy", label: "neşe", meaning: "içini hafifleten bir sevinç, gülümseyerek kapatıyorsun", bg: "#F7DA6A", fg: "#665008" },
   { key: "tension", label: "gerilim", meaning: "içini daraltan bir endişe, tetikte bekliyorsun", bg: "#F0AE8E", fg: "#7A3A1E" },
   { key: "uncanny", label: "tuhaflık", meaning: "rahatsız eden bir belirsizlik, ne olacağını kestiremiyorsun", bg: "#A5C2BD", fg: "#2F4F4C" },
-  { key: "disappointment", label: "hayal kırıklığı", meaning: "bekledim ama vermedi, bitince omuz silktin", bg: "#B8B6BE", fg: "#3D3B45" },
+  { key: "disappointment", label: "hayal kırıklığı", meaning: "beklentin yüksekti ama karşılamadı, bitince omuz silktin", bg: "#B8B6BE", fg: "#3D3B45" },
   { key: "boredom", label: "sıkıntı", meaning: "bir türlü geçmeyen dakikalar, saate baktın", bg: "#BDB892", fg: "#4A4728" },
   { key: "longing", label: "özlem", meaning: "kavuşamayan bir aşk, içinde buruk bir sızı", bg: "#C98A9A", fg: "#5A1F33" },
   { key: "hope", label: "umut", meaning: "her şey düzelebilir gibi, bitince içinde bir ışık", bg: "#8FD6D2", fg: "#145452" },

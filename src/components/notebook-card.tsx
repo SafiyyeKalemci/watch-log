@@ -16,7 +16,9 @@ export function NotebookCard({ mood: key, children }: { mood: string | null; chi
       <div
         className="torn-edges relative py-2.5 pl-5 pr-2"
         style={{
-          background: `repeating-linear-gradient(${paper} 0 23px, ${line} 23px 24px)`,
+          // Longhand only: mixing "background" with "backgroundPosition" upsets React on re-render
+          backgroundColor: paper,
+          backgroundImage: `repeating-linear-gradient(${paper} 0 23px, ${line} 23px 24px)`,
           backgroundPosition: "0 6px",
         }}
       >
