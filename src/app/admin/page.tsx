@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { MoodChip } from "@/components/mood-chip";
+import { NotebookCard } from "@/components/notebook-card";
 import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
 import { Ticket } from "@/components/ticket";
@@ -112,15 +113,21 @@ async function RecentEntries() {
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-line">
+    <ul className="flex flex-col gap-3">
       {entries.map((e) => (
-        <li key={e.id} className="py-2">
+        <li key={e.id}>
           <Link
             href={`/admin/entries/${e.id}`}
-            className="block rounded-xl transition-colors hover:bg-card/70"
+            className="block transition-transform hover:-translate-y-0.5"
             aria-label={`${e.titles.title} kaydını düzenle`}
           >
-            {e.at_cinema ? <Ticket entry={e} /> : <PlainEntry entry={e} />}
+            {e.at_cinema ? (
+              <Ticket entry={e} />
+            ) : (
+              <NotebookCard mood={e.mood}>
+                <PlainEntry entry={e} />
+              </NotebookCard>
+            )}
           </Link>
         </li>
       ))}
@@ -134,7 +141,7 @@ function PlainEntry({ entry: e }: { entry: RecentEntry }) {
       <Poster path={e.titles.poster_path} title={e.titles.title} width={40} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-3">
-          <span className="font-bold">{e.titles.title}</span>
+          <span className="text-lg font-bold">{e.titles.title}</span>
           <span className="text-sm text-ink-soft">
             {e.kind === "season" ? `${e.season}. sezon bitti` : "film"}
           </span>

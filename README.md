@@ -30,7 +30,8 @@ single episode wouldn't last either, so series are tracked a season at a time.
   title page, with "devamını oku" in lists) and a private note
 - **"Continue watching":** one tap opens a series I'm watching, ready to finish its season or start
   the next
-- **Cinema visits as tickets:** films seen at the cinema are drawn as ticket stubs
+- **Cinema visits as tickets, home viewings as notebook pages:** films seen at the cinema are drawn
+  as ticket stubs; everything else as a slip torn out of a lined notebook, tinted with its mood
 - **Season-based series tracking:** one form for the status (watching, completed, on hold,
   dropped), the season in progress, the seasons finished and an overall rating; tap a season to
   cycle it through "watching" and "finished", or mark the whole series watched at once. Seasons
@@ -44,14 +45,16 @@ single episode wouldn't last either, so series are tracked a season at a time.
   top ratings, finished series and cinema tickets
 - **Moods page:** seven mood cards; pick one to see everything that left that feeling, the notes
   written with it, and the month and genre it showed up in most
-- **Watchlist:** films and series I want to watch, added from TMDB search, with a note on why
-  and a star to pin priorities; logging a title takes it off the list
+- **Watchlist and my own lists:** films and series I want to watch, added from TMDB search, with
+  a note on why and a star to pin priorities. Besides the general list I can make my own lists,
+  each with a mood color, a short description and its own public/private setting; a title can sit
+  on several lists, and logging it takes it off all of them
 - **About page:** the story of the *seyir defteri*, the seven moods, how it's built and a live
   counter of what's in the log
 - **Anonymous suggestions:** visitors can suggest something to watch or a change to the site,
   up to 750 characters, guarded against spam by a hidden honeypot field, a minimum fill time and a
   database rate limit; messages with links or rude words (Turkish and English) are turned away
-- **Activity log (owner only):** every entry, series status change, watchlist change and
+- **Activity log (owner only):** every entry, series status change, watchlist and list change and
   suggestion, written by database triggers so nothing slips through; kept for six months
 - **Edit and delete** any entry, with a two-step delete
 - **Public journal, private pen:** anyone can read the log, only the owner can write;

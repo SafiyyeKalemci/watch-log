@@ -36,8 +36,8 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Heatmap shows a whole year, with a thin line between months
 - [x] Long note on an entry, shown on its title page; "devamını oku" on shortened notes
 - [x] Suggestion form: 750-character limit with a counter, word filter, no links; XSS and SQL injection tests
-- [ ] Home viewings as torn notebook-page cards (cinema visits stay tickets)
-- [ ] My own lists ("üzgünken izlenecekler"), each public or private
+- [x] Home viewings as torn notebook-page cards (cinema visits stay tickets)
+- [x] My own lists ("tekrar izlenecekler"), each with its own color, description and public/private setting
 - [ ] Country and language mix in the summaries, from TMDB
 - [ ] Series status from TMDB (ongoing / ended) and a "new season is out" notice
 - [ ] Backdrop image behind the title page header

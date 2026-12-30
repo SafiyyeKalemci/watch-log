@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { MoodChip } from "@/components/mood-chip";
 import { PageShell } from "@/components/page-shell";
 import { Stars } from "@/components/stars";
+import { NotebookCard } from "@/components/notebook-card";
 import { Ticket } from "@/components/ticket";
 import { TitlePoster } from "@/components/title-poster";
 import { getTitlePage, type TitleEntry, type TitlePageData } from "@/lib/data/title";
@@ -252,14 +253,16 @@ function FilmHistory({ page }: { page: TitlePageData }) {
             {e.at_cinema ? (
               <Ticket entry={{ ...e, titles: { title: page.title, poster_path: page.posterPath } }} />
             ) : (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-card px-4 py-3">
-                <span className="font-bold">{e.watched_at ? longDate(e.watched_at) : "tarih bilinmiyor"}</span>
-                <span className="text-sm text-ink-soft">
-                  {e.is_rewatch || i < page.entries.length - 1 ? "tekrar izleme" : "ilk izleyiş"}
-                </span>
-                {e.rating && <Stars rating={e.rating} />}
-                <MoodChip mood={e.mood} className="ml-auto" />
-              </div>
+              <NotebookCard mood={e.mood}>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5 pr-2">
+                  <span className="font-bold">{e.watched_at ? longDate(e.watched_at) : "tarih bilinmiyor"}</span>
+                  <span className="text-sm text-ink-soft">
+                    {e.is_rewatch || i < page.entries.length - 1 ? "tekrar izleme" : "ilk izleyiş"}
+                  </span>
+                  {e.rating && <Stars rating={e.rating} />}
+                  <MoodChip mood={e.mood} className="ml-auto" />
+                </div>
+              </NotebookCard>
             )}
           </li>
         ))}

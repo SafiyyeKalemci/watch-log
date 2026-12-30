@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Heatmap } from "@/components/heatmap";
 import { MoodChip } from "@/components/mood-chip";
+import { NotebookCard } from "@/components/notebook-card";
 import { NotePreview } from "@/components/note-preview";
 import { PageShell } from "@/components/page-shell";
 import { Poster } from "@/components/poster";
@@ -64,11 +65,20 @@ async function JournalView() {
           {journal.recent.length === 0 ? (
             <p className="font-hand text-2xl text-ink-soft">bu hafta defter sessiz</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-line">
+            <ul className="flex flex-col gap-3">
               {journal.recent.map((e) => (
-                <li key={e.id} className="py-2.5">
-                  <Link href={`/titles/${e.title_id}`} className="block rounded-xl hover:bg-card/70">
-                    {e.at_cinema ? <Ticket entry={e} /> : <EntryRow entry={e} />}
+                <li key={e.id}>
+                  <Link
+                    href={`/titles/${e.title_id}`}
+                    className="block transition-transform hover:-translate-y-0.5"
+                  >
+                    {e.at_cinema ? (
+                      <Ticket entry={e} />
+                    ) : (
+                      <NotebookCard mood={e.mood}>
+                        <EntryRow entry={e} />
+                      </NotebookCard>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -112,7 +122,7 @@ function EntryRow({ entry: e }: { entry: JournalItem }) {
       <Poster path={e.titles.poster_path} title={e.titles.title} width={40} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-3">
-          <span className="font-bold">{e.titles.title}</span>
+          <span className="text-lg font-bold">{e.titles.title}</span>
           {e.kind === "season" ? (
             <span className="text-sm text-ink-soft">{seasonsLabel(e.seasons)} bitti</span>
           ) : (

@@ -7,7 +7,9 @@ import { longDate } from "@/lib/dates";
 import { getMood, MOODS } from "@/lib/moods";
 import { seasonsLabel } from "@/lib/seasons";
 import { MoodChip } from "./mood-chip";
+import { NotebookCard } from "./notebook-card";
 import { NotePreview } from "./note-preview";
+import { Ticket } from "./ticket";
 import { Poster } from "./poster";
 import { Stars } from "./stars";
 
@@ -128,26 +130,50 @@ export function DayPanel({ day, className = "mt-5" }: { day: HeatDay; className?
       {day.entries.length === 0 ? (
         <p className="mt-1 font-hand text-xl text-ink-soft">bu gün bir şey izlenmedi</p>
       ) : (
-        <ul className="mt-2 flex flex-col divide-y divide-line">
+        <ul className="mt-3 flex flex-col gap-3">
           {day.entries.map((e) => {
             const mood = getMood(e.mood);
+            // Cinema visits as tickets, everything else on a torn notebook page
+            if (e.atCinema) {
+              return (
+                <li key={e.id}>
+                  <Link href={`/titles/${e.titleId}`} className="block transition-transform hover:-translate-y-0.5">
+                    <Ticket
+                      entry={{
+                        watched_at: day.date,
+                        rating: e.rating,
+                        mood: e.mood,
+                        note: e.note,
+                        more: e.more,
+                        cinema_name: null,
+                        titles: { title: e.title, poster_path: e.posterPath },
+                      }}
+                    />
+                  </Link>
+                </li>
+              );
+            }
             return (
               <li key={e.id}>
-                <Link href={`/titles/${e.titleId}`} className="flex items-center gap-3 rounded-lg py-2.5 hover:bg-paper">
-                  <Poster path={e.posterPath} title={e.title} width={36} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-3">
-                      <span className="font-bold">{e.title}</span>
-                      <span className="text-sm text-ink-soft">
-                        {e.kind === "season" ? `${seasonsLabel(e.seasons)} bitti` : e.atCinema ? "sinemada" : "film"}
+                <Link href={`/titles/${e.titleId}`} className="block transition-transform hover:-translate-y-0.5">
+                  <NotebookCard mood={e.mood}>
+                    <span className="flex items-center gap-3 py-1">
+                    <Poster path={e.posterPath} title={e.title} width={36} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-3">
+                        <span className="text-lg font-bold">{e.title}</span>
+                        <span className="text-sm text-ink-soft">
+                          {e.kind === "season" ? `${seasonsLabel(e.seasons)} bitti` : e.atCinema ? "sinemada" : "film"}
+                        </span>
+                        {e.rating && <Stars rating={e.rating} />}
+                        {/* Phones: the mood goes under the title instead of squeezing it */}
+                        <MoodChip mood={e.mood} className="sm:hidden" />
                       </span>
-                      {e.rating && <Stars rating={e.rating} />}
-                      {/* Phones: the mood goes under the title instead of squeezing it */}
-                      <MoodChip mood={e.mood} className="sm:hidden" />
+                      <NotePreview note={e.note} more={e.more} color={mood?.fg ?? "#625C6E"} />
                     </span>
-                    <NotePreview note={e.note} more={e.more} color={mood?.fg ?? "#625C6E"} />
-                  </span>
-                  <MoodChip mood={e.mood} className="hidden shrink-0 sm:inline" />
+                    <MoodChip mood={e.mood} className="hidden shrink-0 sm:inline" />
+                    </span>
+                  </NotebookCard>
                 </Link>
               </li>
             );

@@ -171,10 +171,65 @@ describe.skipIf(!url)("database security", () => {
       });
     });
 
-    it("holds a title only once", async () => {
+    it("holds a title only once per list", async () => {
       expect(
         await errorCode("insert into watchlist (user_id, title_id) values ($1, $2)", [OWNER, titleId]),
       ).toBe("23505"); // unique_violation
+    });
+  });
+
+  describe("lists", () => {
+    /** Runs fn as the owner with a public and a private list, rolled back afterwards */
+    async function withLists<T>(fn: (lists: { open: number; secret: number }) => Promise<T>) {
+      return as("authenticated", OWNER, async () => {
+        const make = async (name: string, isPublic: boolean) =>
+          (await db.query("insert into lists (name, is_public) values ($1, $2) returning id", [name, isPublic])).rows[0]
+            .id as number;
+        const open = await make("Üzgünken izlenecekler", true);
+        const secret = await make("Kimseye söyleme", false);
+        await db.query("insert into watchlist (title_id, list_id, note) values ($1, $2, 'open'), ($1, $3, 'secret')", [
+          titleId,
+          open,
+          secret,
+        ]);
+        return fn({ open, secret });
+      });
+    }
+
+    it("shows visitors public lists and their titles, never private ones", async () => {
+      await withLists(async () => {
+        await db.query("set local role anon");
+        const lists = (await db.query("select name from lists order by id")).rows.map((r) => r.name);
+        expect(lists).toContain("Üzgünken izlenecekler");
+        expect(lists).not.toContain("Kimseye söyleme");
+        const notes = (await db.query("select note from watchlist")).rows.map((r) => r.note);
+        expect(notes).toContain("open");
+        expect(notes).not.toContain("secret");
+      });
+    });
+
+    it("lets a title sit on several lists, with its own note and star on each", async () => {
+      await withLists(async () => {
+        const { rows } = await db.query("select note from watchlist where title_id = $1 order by note", [titleId]);
+        expect(rows.map((r) => r.note)).toEqual(["later", "open", "secret"]);
+      });
+    });
+
+    it("keeps the general list: it can't be deleted or hidden", async () => {
+      await as("authenticated", OWNER, async () => {
+        expect(await errorCode("update lists set is_public = false where is_default")).toBe(CHECK_VIOLATION);
+      });
+      await as("authenticated", OWNER, async () => {
+        expect(await errorCode("delete from lists where is_default")).toBe("P0002");
+      });
+    });
+
+    it("doesn't let anyone put things on someone else's list", async () => {
+      const code = await withLists(async ({ open }) => {
+        await db.query("select set_config('request.jwt.claim.sub', $1, true)", [STRANGER]);
+        return errorCode("insert into watchlist (title_id, list_id) values ($1, $2)", [titleId, open]);
+      });
+      expect(code).toBe(PERMISSION_DENIED);
     });
   });
 
@@ -270,6 +325,24 @@ describe.skipIf(!url)("database security", () => {
         { kind: "entry", action: "created", message: "Test Film eklendi (tuhaflık)" },
         { kind: "entry", action: "updated", message: "Test Film kaydı düzenlendi" },
         { kind: "entry", action: "deleted", message: "Test Film kaydı silindi" },
+      ]);
+    });
+
+    it("records lists made, renamed, hidden and deleted, and what goes on them", async () => {
+      const rows = await logged("authenticated", OWNER, async () => {
+        const id = (await db.query("insert into lists (name) values ('Hafta sonu') returning id")).rows[0].id;
+        await db.query("insert into watchlist (title_id, list_id) values ($1, $2)", [titleId, id]);
+        await db.query("update lists set name = 'Hafta sonu filmleri' where id = $1", [id]);
+        await db.query("update lists set is_public = false where id = $1", [id]);
+        await db.query("update lists set description = 'x' where id = $1", [id]); // not logged
+        await db.query("delete from lists where id = $1", [id]);
+      });
+      expect(rows.map((r) => r.message)).toEqual([
+        "“Hafta sonu” listesi oluşturuldu",
+        "Test Film “Hafta sonu” listesine eklendi",
+        "“Hafta sonu” listesinin adı değişti: “Hafta sonu filmleri”",
+        "“Hafta sonu filmleri” listesi gizlendi",
+        "“Hafta sonu filmleri” listesi silindi",
       ]);
     });
 
