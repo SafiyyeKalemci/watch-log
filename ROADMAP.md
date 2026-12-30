@@ -40,7 +40,8 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] My own lists ("tekrar izlenecekler"), each with its own color, description and public/private setting
 - [ ] Country and language mix in the summaries, from TMDB
 - [ ] Series status from TMDB (ongoing / ended) and a "new season is out" notice
-- [ ] Backdrop image behind the title page header
+- [x] Backdrop still across the top of the title page, fading into the paper (with parallax)
+- [x] English names for foreign titles (Turkish for Turkish productions), title logos in ink, posters in the original language
 
 ## Tests
 - [x] Unit tests (Vitest) for dates, form validation, season tracking, heatmap and archive logic

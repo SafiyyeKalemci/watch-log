@@ -128,3 +128,24 @@ select:not(:disabled) {
     0% calc(100% - 3px)
   );
 }
+
+/*
+ * Title page still: as the page scrolls, it moves up slower than the page (parallax).
+ * Only where the browser can tie an animation to scrolling, and not for people who
+ * asked for less motion; elsewhere it just stays put.
+ */
+@keyframes backdrop-drift {
+  to {
+    transform: translateY(80px);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop-drift {
+      animation: backdrop-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 240px;
+    }
+  }
+}

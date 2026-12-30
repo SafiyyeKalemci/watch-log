@@ -21,6 +21,7 @@ export type SearchResult = {
   posterPath: string | null;
 };
 
+import { pickDisplayTitle, pickLogo, pickPoster, type RawLogo, type RawPoster, type RawTranslation } from "./display-title";
 import { seasonMinutes, type Season } from "./seasons";
 import { pickTrailer, type RawVideo } from "./videos";
 
@@ -39,6 +40,10 @@ export type TitleDetails = SearchResult & {
   trailerKey: string | null;
   /** "tt1234567", if TMDB knows it */
   imdbId: string | null;
+  /** A wide still from the film or series (16:9), if TMDB has one */
+  backdropPath: string | null;
+  /** The English title logo (transparent PNG), if TMDB has one */
+  logo: { path: string; aspectRatio: number } | null;
 };
 
 export type Credits = {
@@ -56,6 +61,9 @@ type RawTitle = {
   release_date?: string;
   first_air_date?: string;
   poster_path?: string | null;
+  backdrop_path?: string | null;
+  original_language?: string;
+  translations?: { translations?: RawTranslation[] };
   overview?: string;
   genres?: { name: string }[];
   runtime?: number | null;
@@ -67,12 +75,12 @@ type RawTitle = {
   videos?: { results?: RawVideo[] };
 };
 
-async function tmdb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+async function tmdb<T>(path: string, params: Record<string, string> = {}, language = LANGUAGE): Promise<T> {
   const token = process.env.TMDB_READ_ACCESS_TOKEN;
   if (!token) throw new Error("TMDB_READ_ACCESS_TOKEN is not set");
 
   const url = new URL(API_URL + path);
-  url.searchParams.set("language", LANGUAGE);
+  url.searchParams.set("language", language);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
 
   const res = await fetch(url, {
@@ -87,45 +95,68 @@ function yearOf(date?: string): number | null {
   return Number.isFinite(year) && year > 0 ? year : null;
 }
 
-function toSearchResult(raw: RawTitle, type: TitleType): SearchResult {
+function toSearchResult(raw: RawTitle, type: TitleType, title = raw.title ?? raw.name ?? ""): SearchResult {
   return {
     tmdbId: raw.id,
     type,
-    title: raw.title ?? raw.name ?? "",
+    title,
     originalTitle: raw.original_title ?? raw.original_name ?? "",
     year: yearOf(raw.release_date ?? raw.first_air_date),
     posterPath: raw.poster_path ?? null,
   };
 }
 
-/** Films and series matching the query (people are left out). */
+/**
+ * Films and series matching the query (people are left out). Asked in English,
+ * so results show the names the site uses; TMDB still matches Turkish names
+ * ("esaretin bedeli" finds The Shawshank Redemption). Turkish productions keep their own name.
+ */
 export async function searchTitles(query: string): Promise<SearchResult[]> {
   "use cache";
   cacheLife("hours");
 
-  const data = await tmdb<{ results: RawTitle[] }>("/search/multi", {
-    query,
-    include_adult: "false",
-  });
+  const data = await tmdb<{ results: RawTitle[] }>(
+    "/search/multi",
+    { query, include_adult: "false" },
+    "en-US",
+  );
 
   return data.results
     .filter((r) => r.media_type === "movie" || r.media_type === "tv")
     .slice(0, 10)
-    .map((r) => toSearchResult(r, r.media_type as TitleType));
+    .map((r) => {
+      const original = r.original_title ?? r.original_name ?? "";
+      const english = r.title ?? r.name ?? "";
+      return toSearchResult(r, r.media_type as TitleType, r.original_language === "tr" ? original || english : english);
+    });
 }
 
 export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<TitleDetails> {
   "use cache";
   cacheLife("days");
 
-  // One request: details plus trailers (Turkish, English or no language) and the IMDb id
+  // Details plus trailers (Turkish, English or no language), the IMDb id and
+  // the names in other languages (for the English one)
   const raw = await tmdb<RawTitle>(`/${type}/${tmdbId}`, {
-    append_to_response: "videos,external_ids",
+    append_to_response: "videos,external_ids,translations",
     include_video_language: "tr,en,null",
+  });
+  // Then the images: English logos, and posters in the title's own language
+  const languages = [...new Set(["en", raw.original_language].filter(Boolean))].join(",");
+  const images = await tmdb<{ logos?: RawLogo[]; posters?: RawPoster[] }>(`/${type}/${tmdbId}/images`, {
+    include_image_language: languages,
+  });
+
+  const title = pickDisplayTitle({
+    originalLanguage: raw.original_language,
+    originalTitle: raw.original_title ?? raw.original_name ?? "",
+    localTitle: raw.title ?? raw.name ?? "",
+    translations: raw.translations?.translations ?? [],
   });
 
   return {
-    ...toSearchResult(raw, type),
+    ...toSearchResult(raw, type, title),
+    posterPath: pickPoster(images.posters ?? [], raw.original_language, raw.poster_path ?? null),
     genres: (raw.genres ?? []).map((g) => g.name),
     runtime: type === "movie" ? raw.runtime ?? null : raw.episode_run_time?.[0] ?? null,
     overview: raw.overview ?? "",
@@ -138,6 +169,8 @@ export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<
     createdBy: (raw.created_by ?? []).map((c) => c.name),
     trailerKey: pickTrailer(raw.videos?.results ?? []),
     imdbId: raw.imdb_id || raw.external_ids?.imdb_id || null,
+    backdropPath: raw.backdrop_path ?? null,
+    logo: pickLogo(images.logos ?? []),
   };
 }
 

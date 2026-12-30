@@ -134,51 +134,115 @@ function Hero({ page }: { page: TitlePageData }) {
         { label: "İlk izleyiş", value: firstDated ? shortDate(firstDated) : "tarih yok" },
       ];
 
+  const backdrop = d?.backdropPath ?? null;
+
+  // With a still, the title sits halfway down it, where it has faded enough to read on
+  const lowered = backdrop ? "sm:pt-20" : "";
+
   return (
-    <section className="paper-dots relative flex flex-wrap gap-8 rounded-2xl border border-line p-6 sm:p-8">
-      <span aria-hidden className="washi -top-2.5 left-14 w-28 -rotate-3 bg-[#9EC3EA]" />
-      {/* Smaller on phones, so the title is visible without scrolling */}
-      <TitlePoster
-        title={page.title}
-        posterPath={page.posterPath}
-        trailerKey={d?.trailerKey ?? null}
-        imdbId={d?.imdbId ?? null}
-      />
-      <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
-        <div>
-          <p className="text-xs font-bold tracking-[0.15em] text-ink-soft">
-            {isTv ? "DİZİ" : "FİLM"}
-            {page.year ? ` · ${page.year}` : ""}
-            {page.runtime ? ` · ${page.runtime} dk${isTv ? " / bölüm" : ""}` : ""}
-          </p>
-          <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{page.title}</h1>
-          {page.originalTitle && page.originalTitle !== page.title && (
-            <p className="mt-1 text-lg text-ink-soft">{page.originalTitle}</p>
+    <section className="paper-dots relative rounded-2xl border border-line">
+      <span aria-hidden className="washi z-[2] -top-2.5 left-14 w-28 -rotate-3 bg-[#9EC3EA]" />
+      {/* A wide still behind the top: its upper third (where faces usually are), fading into the paper */}
+      {backdrop && (
+        // Fades out rather than under a paper-colored veil, so the dots show through and there's no edge
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[190px] overflow-hidden rounded-t-2xl [mask-image:linear-gradient(to_bottom,black_35%,rgb(0_0_0/0.3)_66%,transparent_96%)] sm:h-[320px]"
+        >
+          {/* 80px taller than the strip, sticking out above it; drifts down as the page scrolls (parallax) */}
+          <Image
+            src={`https://image.tmdb.org/t/p/w1280${backdrop}`}
+            alt=""
+            width={1280}
+            height={720}
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+            className="backdrop-drift absolute inset-x-0 -top-20 h-[calc(100%+80px)] w-full object-cover object-[50%_25%]"
+          />
+        </div>
+      )}
+      {/*
+       * Phones: one column. Tablets: poster | title and overview, facts under them.
+       * Wide screens: poster | title and overview | facts in their own column.
+       */}
+      <div
+        className={`relative grid gap-x-8 gap-y-5 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_136px] ${
+          backdrop ? "pt-[118px] sm:pt-20" : ""
+        }`}
+      >
+        {/* Smaller on phones, so the title is visible without scrolling */}
+        <div className="justify-self-center sm:row-span-2 sm:justify-self-start lg:row-span-1">
+          <TitlePoster
+            title={page.title}
+            posterPath={page.posterPath}
+            trailerKey={d?.trailerKey ?? null}
+            imdbId={d?.imdbId ?? null}
+          />
+        </div>
+
+        <div className={`flex min-w-0 flex-col gap-4 ${lowered}`}>
+          {/* A soft paper-colored halo keeps the title readable over dark stills */}
+          <div className={backdrop ? "[text-shadow:0_0_3px_var(--color-paper),0_0_12px_var(--color-paper)]" : ""}>
+            {d?.logo ? (
+              <h1>
+                <span className="sr-only">{page.title}</span>
+                {/* The English logo, filled with ink; the halo (on the wrapper, so the mask keeps it) lifts it off dark stills */}
+                <span aria-hidden className="block [filter:drop-shadow(0_0_6px_var(--color-paper))]">
+                  <span
+                    className="block max-h-20 w-[min(100%,380px)] bg-ink sm:max-h-24 sm:w-[min(100%,440px)]"
+                    style={{
+                      aspectRatio: d.logo.aspectRatio,
+                      // Served from our own origin: masks don't load cross-origin images
+                      maskImage: `url(/api/tmdb/logo${d.logo.path})`,
+                      maskSize: "contain",
+                      maskRepeat: "no-repeat",
+                      maskPosition: "left center",
+                    }}
+                  />
+                </span>
+              </h1>
+            ) : (
+              <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{page.title}</h1>
+            )}
+            {/* Original title, then what it is: "フールナイト · Dizi · 2026 · 25 dk / bölüm" */}
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-ink-soft">
+              {page.originalTitle && page.originalTitle !== page.title && (
+                <span className="text-lg">{page.originalTitle} ·</span>
+              )}
+              <span className="text-sm font-semibold">
+                {isTv ? "Dizi" : "Film"}
+                {page.year ? ` · ${page.year}` : ""}
+                {page.runtime ? ` · ${page.runtime} dk${isTv ? " / bölüm" : ""}` : ""}
+              </span>
+            </p>
+          </div>
+
+          {page.genres.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {page.genres.map((g) => (
+                <span key={g} className="rounded-full bg-desk px-3 py-1 text-[13px] font-semibold">
+                  {g}
+                </span>
+              ))}
+            </div>
           )}
+
+          {d?.overview && <p className="max-w-2xl leading-relaxed">{d.overview}</p>}
+
           {makers.length > 0 && (
-            <p className="mt-1 text-sm text-ink-soft">
+            <p className="text-sm text-ink-soft">
               {isTv ? "Yaratıcı" : "Yönetmen"}: {makers.join(", ")}
             </p>
           )}
         </div>
 
-        {page.genres.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {page.genres.map((g) => (
-              <span key={g} className="rounded-full bg-desk px-3 py-1 text-[13px] font-semibold">
-                {g}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {d?.overview && <p className="max-w-2xl leading-relaxed">{d.overview}</p>}
-
-        <dl className="mt-1 flex flex-wrap gap-3">
+        <dl className={`flex flex-wrap content-start gap-3 lg:flex-col lg:gap-2 ${backdrop ? "lg:pt-20" : ""}`}>
           {facts.map((f) => (
-            <div key={f.label} className="rounded-xl border border-line bg-card px-4 py-2.5">
-              <dt className="text-xs text-ink-soft">{f.label}</dt>
-              <dd className="font-bold">{f.value}</dd>
+            // Slimmer in the side column on wide screens
+            <div key={f.label} className="rounded-xl border border-line bg-card px-4 py-2.5 lg:px-3 lg:py-1.5">
+              <dt className="text-xs text-ink-soft lg:text-[11px]">{f.label}</dt>
+              <dd className="font-bold lg:text-sm">{f.value}</dd>
             </div>
           ))}
         </dl>

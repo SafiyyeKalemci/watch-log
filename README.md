@@ -36,8 +36,13 @@ single episode wouldn't last either, so series are tracked a season at a time.
   dropped), the season in progress, the seasons finished and an overall rating; tap a season to
   cycle it through "watching" and "finished", or mark the whole series watched at once. Seasons
   finished together show up as one line ("1.–8. sezon")
-- **Trailers and IMDb:** title pages link to the trailer on YouTube (a ▶ on the poster) and to IMDb,
-  both found through TMDB
+- **Title page header:** a still from the film or series across the top, fading into the paper and
+  drifting slower than the page as you scroll; the English title logo painted in ink where TMDB has
+  one; links to the trailer on YouTube (a ▶ on the poster) and to IMDb, all found through TMDB
+- **Names:** foreign films and series go by their English names, Turkish productions by their
+  Turkish ones (TMDB's Turkish names are often loose translations); searching in Turkish still
+  works, so "esaretin bedeli" finds The Shawshank Redemption; posters come in each title's own
+  language (a Korean poster for a Korean film)
 - **Watch time:** episode counts and runtimes come from TMDB, so finished seasons and films add up
   to episodes and hours
 - **Summaries:** a page for every month (films and series side by side, a mood calendar you can
@@ -154,6 +159,8 @@ Open http://localhost:3000. Sign in at `/login`.
   from the query. A test stores `x'); drop table suggestions; --` and checks it comes back as text.
 - **Row Level Security** on every table, plus explicit grants: visitors can read the journal and
   send a suggestion, nothing more. The secret Supabase key is never used by the app.
+- **Logo proxy:** title logos are served through `/api/tmdb/logo/<file>` (CSS masks can't load
+  TMDB's images cross-origin); it only accepts TMDB file names, so it can't fetch anything else.
 
 ## Testing
 
