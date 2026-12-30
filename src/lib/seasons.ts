@@ -4,7 +4,13 @@
  * shown as one line. No database or framework code, so it is unit-tested.
  */
 
-export type Season = { number: number; name: string; episodeCount: number };
+export type Season = {
+  number: number;
+  name: string;
+  episodeCount: number;
+  /** When its first episode aired (from TMDB), if known */
+  airDate?: string | null;
+};
 
 /** Where I am on a series, as the entry form needs it */
 export type SeriesProgress = {

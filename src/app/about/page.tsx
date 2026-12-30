@@ -62,7 +62,7 @@ export default function AboutPage() {
           </section>
 
           <section className="flex flex-col gap-4">
-            <h2 className="font-serif text-2xl">Yedi duygu</h2>
+            <h2 className="font-serif text-2xl">On iki duygu</h2>
             <p className="text-lg leading-relaxed">
               Her film ya da sezon bende bir duygu bırakıyor. Bu defterde
               puanların yanında o duyguyu da not ediyorum. Duygu haritası, ay

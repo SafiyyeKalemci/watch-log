@@ -39,11 +39,15 @@ export async function getJournal(): Promise<Journal> {
     .order("created_at", { ascending: true });
   if (error) throw error;
 
+  // "Şu sıralar": what I'm watching, plus any series with a new season out (those first)
   let watching: ShowSummary[] = [];
   try {
-    watching = await getShows(supabase, "watching");
+    const shows = await getShows(supabase);
+    watching = [...shows.filter((s) => s.newSeason), ...shows.filter((s) => !s.newSeason && s.status === "watching")];
   } catch (err) {
     logError("journal", err);
+    // Don't keep a page without its series for an hour: try again in a minute
+    cacheLife("minutes");
   }
 
   const entries = await withLengths((data ?? []) as unknown as Row[]);

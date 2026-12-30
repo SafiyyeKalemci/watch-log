@@ -22,7 +22,10 @@ export type SearchResult = {
 };
 
 import { pickDisplayTitle, pickLogo, pickPoster, type RawLogo, type RawPoster, type RawTranslation } from "./display-title";
+import { SITE_TIMEZONE } from "./config";
+import { todayIn } from "./dates";
 import { seasonMinutes, type Season } from "./seasons";
+import { splitSeasons, toAirStatus, type AirStatus, type RawSeason, type UpcomingSeason } from "./series-status";
 import { pickTrailer, type RawVideo } from "./videos";
 
 export type { Season } from "./seasons";
@@ -32,8 +35,12 @@ export type TitleDetails = SearchResult & {
   /** Minutes; for series, the typical episode length (often unknown) */
   runtime: number | null;
   overview: string;
-  /** Only for series; specials (season 0) are left out */
+  /** Only for series: the seasons already out; specials (season 0) are left out */
   seasons: Season[];
+  /** Only for series: still airing, ended, ...; null for films or when TMDB doesn't say */
+  airStatus: AirStatus | null;
+  /** Only for series: the next season, once TMDB knows about it */
+  upcomingSeason: UpcomingSeason | null;
   /** Series creators (empty for films) */
   createdBy: string[];
   /** YouTube key of the best trailer, if any */
@@ -42,6 +49,10 @@ export type TitleDetails = SearchResult & {
   imdbId: string | null;
   /** A wide still from the film or series (16:9), if TMDB has one */
   backdropPath: string | null;
+  /** ISO 639-1 code of the original language ("ko"), if TMDB knows it */
+  originalLanguage: string | null;
+  /** ISO 3166-1 codes of the production countries (series: where it comes from) */
+  countries: string[];
   /** The English title logo (transparent PNG), if TMDB has one */
   logo: { path: string; aspectRatio: number } | null;
 };
@@ -63,12 +74,16 @@ type RawTitle = {
   poster_path?: string | null;
   backdrop_path?: string | null;
   original_language?: string;
+  production_countries?: { iso_3166_1: string }[];
+  origin_country?: string[];
   translations?: { translations?: RawTranslation[] };
   overview?: string;
   genres?: { name: string }[];
   runtime?: number | null;
   episode_run_time?: number[];
-  seasons?: { season_number: number; name: string; episode_count: number }[];
+  seasons?: RawSeason[];
+  status?: string;
+  next_episode_to_air?: { season_number: number; air_date?: string | null } | null;
   created_by?: { name: string }[];
   imdb_id?: string | null;
   external_ids?: { imdb_id?: string | null };
@@ -133,7 +148,8 @@ export async function searchTitles(query: string): Promise<SearchResult[]> {
 
 export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<TitleDetails> {
   "use cache";
-  cacheLife("days");
+  // Hours, not days: a new season should show up the same day
+  cacheLife("hours");
 
   // Details plus trailers (Turkish, English or no language), the IMDb id and
   // the names in other languages (for the English one)
@@ -154,23 +170,34 @@ export async function getTitleDetails(type: TitleType, tmdbId: number): Promise<
     translations: raw.translations?.translations ?? [],
   });
 
+  const { seasons, upcoming } =
+    type === "tv"
+      ? splitSeasons(raw.seasons ?? [], todayIn(SITE_TIMEZONE), raw.next_episode_to_air ?? null)
+      : { seasons: [], upcoming: null };
+
   return {
     ...toSearchResult(raw, type, title),
     posterPath: pickPoster(images.posters ?? [], raw.original_language, raw.poster_path ?? null),
     genres: (raw.genres ?? []).map((g) => g.name),
     runtime: type === "movie" ? raw.runtime ?? null : raw.episode_run_time?.[0] ?? null,
     overview: raw.overview ?? "",
-    seasons:
-      type === "tv"
-        ? (raw.seasons ?? [])
-            .filter((s) => s.season_number > 0 && s.episode_count > 0)
-            .map((s) => ({ number: s.season_number, name: s.name, episodeCount: s.episode_count }))
-        : [],
+    seasons,
+    airStatus: type === "tv" ? toAirStatus(raw.status) : null,
+    upcomingSeason: upcoming,
     createdBy: (raw.created_by ?? []).map((c) => c.name),
     trailerKey: pickTrailer(raw.videos?.results ?? []),
     imdbId: raw.imdb_id || raw.external_ids?.imdb_id || null,
     backdropPath: raw.backdrop_path ?? null,
     logo: pickLogo(images.logos ?? []),
+    originalLanguage: /^[a-z]{2,3}$/.test(raw.original_language ?? "") ? raw.original_language! : null,
+    // Films list the countries that made them; series often only say where they come from
+    countries: [
+      ...new Set(
+        [...(raw.production_countries ?? []).map((c) => c.iso_3166_1), ...(type === "tv" ? raw.origin_country ?? [] : [])].filter(
+          (c) => /^[A-Z]{2}$/.test(c),
+        ),
+      ),
+    ].slice(0, 20),
   };
 }
 

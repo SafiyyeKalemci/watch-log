@@ -5,10 +5,16 @@
 import { addDays, monthLong, monthShort, weekdayIndex } from "./dates";
 import { countMoods, heatDay, totals, type HeatDay, type JournalEntry, type MoodCount, type Totals } from "./journal-build";
 import type { MoodKey } from "./moods";
+import { countPlaces, type Places } from "./places";
 import { groupSeasonEntries, seasonsLabel } from "./seasons";
 
 export type SummaryEntry = JournalEntry & {
-  titles: JournalEntry["titles"] & { type: "movie" | "tv"; genres: string[] | null };
+  titles: JournalEntry["titles"] & {
+    type: "movie" | "tv";
+    genres: string[] | null;
+    original_language?: string | null;
+    countries?: string[] | null;
+  };
 };
 
 // --- Months as "YYYY-MM" --------------------------------------------------
@@ -93,6 +99,8 @@ export type MonthSummary = {
   finished: FinishedItem[];
   /** The month's latest note */
   note: NoteItem | null;
+  /** Languages and countries of the month's titles */
+  places: Places;
   prev: string | null;
   next: string | null;
 };
@@ -138,6 +146,7 @@ export function buildMonth(entries: SummaryEntry[], month: string, today: string
           date: withNote.watched_at,
         }
       : null,
+    places: countPlaces(mine),
     prev: earliest && earliest.slice(0, 7) < month ? addMonths(month, -1) : null,
     next: month < thisMonth ? addMonths(month, 1) : null,
   };
@@ -176,6 +185,8 @@ export type YearSummary = {
   busiestMonth: string | null;
   topGenre: string | null;
   first: { date: string; title: string } | null;
+  /** Languages and countries of the year's titles */
+  places: Places;
   /** Cinema visits, oldest first */
   tickets: { id: number; titleId: number; title: string; mood: MoodKey | null; date: string }[];
   prev: number | null;
@@ -255,6 +266,7 @@ export function buildYear(
     tickets: mine
       .filter((e) => e.at_cinema)
       .map((e) => ({ id: e.id, titleId: e.title_id, title: e.titles.title, mood: e.mood, date: e.watched_at })),
+    places: countPlaces(mine),
     prev: earliest && Number(earliest.slice(0, 4)) < year ? year - 1 : null,
     next: year < thisYear ? year + 1 : null,
     years: Array.from(

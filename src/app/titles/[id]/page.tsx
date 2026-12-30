@@ -14,6 +14,7 @@ import { shortDate } from "@/lib/format";
 import { getMood, MOODS } from "@/lib/moods";
 import { statusLabel } from "@/lib/show-status";
 import { groupSeasonEntries, seasonsLabel, seasonStates, type Season } from "@/lib/seasons";
+import { AIR_STATUS_LABELS, type UpcomingSeason } from "@/lib/series-status";
 import { logError } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Yapım · watch-log" };
@@ -59,6 +60,8 @@ async function TitleView({ params }: { params: Promise<{ id: string }> }) {
               seasons={page.details?.seasons ?? []}
               entries={page.entries}
               current={page.show?.status === "completed" ? null : (page.show?.current_season ?? null)}
+              newSeason={page.newSeason?.number ?? null}
+              upcoming={page.details?.upcomingSeason ?? null}
             />
           ) : (
             <FilmHistory page={page} />
@@ -115,8 +118,30 @@ function Hero({ page }: { page: TitlePageData }) {
   const firstDated = [...page.entries].reverse().find((e) => e.watched_at)?.watched_at ?? null;
   const makers = isTv ? d?.createdBy ?? [] : page.credits?.directors ?? [];
 
+  // The series' own life on TMDB: still airing (and when the next season comes), ended, canceled
+  const upcoming = d?.upcomingSeason ?? null;
+  const airFact =
+    isTv && d?.airStatus
+      ? {
+          label: "Yayın",
+          value: (
+            <>
+              {AIR_STATUS_LABELS[d.airStatus]}
+              {(upcoming || d.airStatus === "ended") && (
+                <span className="block text-xs font-normal text-ink-soft">
+                  {upcoming
+                    ? `${upcoming.number}. sezon · ${upcoming.airDate ? shortDate(upcoming.airDate) : "yakında"}`
+                    : `${d.seasons.length} sezon`}
+                </span>
+              )}
+            </>
+          ),
+        }
+      : null;
+
   const facts: { label: string; value: React.ReactNode }[] = isTv
     ? [
+        ...(airFact ? [airFact] : []),
         {
           label: "Durum",
           value: page.show ? `${statusLabel(page.show.status)}${current ? ` · ${current}. sezon` : ""}` : "—",
@@ -187,20 +212,17 @@ function Hero({ page }: { page: TitlePageData }) {
             {d?.logo ? (
               <h1>
                 <span className="sr-only">{page.title}</span>
-                {/* The English logo, filled with ink; the halo (on the wrapper, so the mask keeps it) lifts it off dark stills */}
-                <span aria-hidden className="block [filter:drop-shadow(0_0_6px_var(--color-paper))]">
-                  <span
-                    className="block max-h-20 w-[min(100%,380px)] bg-ink sm:max-h-24 sm:w-[min(100%,440px)]"
-                    style={{
-                      aspectRatio: d.logo.aspectRatio,
-                      // Served from our own origin: masks don't load cross-origin images
-                      maskImage: `url(/api/tmdb/logo${d.logo.path})`,
-                      maskSize: "contain",
-                      maskRepeat: "no-repeat",
-                      maskPosition: "left center",
-                    }}
-                  />
-                </span>
+                {/* The English logo in its own colors; a thin dark outline keeps light logos visible on light stills */}
+                <Image
+                  src={`https://image.tmdb.org/t/p/${d.logo.path.endsWith(".svg") ? "original" : "w500"}${d.logo.path}`}
+                  alt=""
+                  aria-hidden
+                  width={500}
+                  height={Math.round(500 / d.logo.aspectRatio)}
+                  unoptimized
+                  loading="eager"
+                  className="block h-auto max-h-20 w-auto max-w-[min(100%,380px)] object-contain object-left [filter:drop-shadow(0_0_1px_rgb(62_58_79/0.85))_drop-shadow(0_0_1px_rgb(62_58_79/0.85))] sm:max-h-24 sm:max-w-[min(100%,440px)]"
+                />
               </h1>
             ) : (
               <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{page.title}</h1>
@@ -252,7 +274,21 @@ function Hero({ page }: { page: TitlePageData }) {
 }
 
 /** Every season as a box, colored by the mood it left; the one I'm on is dashed */
-function Seasons({ seasons, entries, current }: { seasons: Season[]; entries: TitleEntry[]; current: number | null }) {
+function Seasons({
+  seasons,
+  entries,
+  current,
+  newSeason,
+  upcoming,
+}: {
+  seasons: Season[];
+  entries: TitleEntry[];
+  current: number | null;
+  /** Out since I last watched: framed in gold, with a "yeni" tag */
+  newSeason: number | null;
+  /** Announced but not out yet: a dashed box at the end */
+  upcoming: UpcomingSeason | null;
+}) {
   // Entries are newest first, so the first one seen is the latest finish
   const finished = new Map<number, TitleEntry>();
   for (const e of entries) if (e.kind === "season" && e.season && !finished.has(e.season)) finished.set(e.season, e);
@@ -270,8 +306,10 @@ function Seasons({ seasons, entries, current }: { seasons: Season[]; entries: Ti
           {seasonStates(seasons, [...finished.keys()], current).map((s) => {
             const e = finished.get(s.number);
             const mood = getMood(e?.mood);
-            const label =
-              s.state === "done"
+            const isNew = s.state === "todo" && s.number === newSeason;
+            const label = isNew
+              ? `${s.number}. sezon · yeni çıktı${s.airDate ? ` (${shortDate(s.airDate)})` : ""}`
+              : s.state === "done"
                 ? `${s.number}. sezon · ${e?.watched_at ? `${shortDate(e.watched_at)} bitti` : "bitti"}${mood ? ` · ${mood.label}` : ""}${e?.note ? ` · ${e.note}` : ""}`
                 : s.state === "current"
                   ? `${s.number}. sezon · şu an izliyorum`
@@ -281,9 +319,11 @@ function Seasons({ seasons, entries, current }: { seasons: Season[]; entries: Ti
                 key={s.number}
                 title={label}
                 aria-label={label}
-                className="flex h-20 flex-col justify-between rounded-xl px-3 py-2"
+                className="relative flex h-20 flex-col justify-between rounded-xl px-3 py-2"
                 style={
-                  s.state === "done"
+                  isNew
+                    ? { border: "2px solid #D19A2A", background: "#FFF6E2", color: "#6E4C12" }
+                    : s.state === "done"
                     ? { background: mood?.bg ?? "#D9CFBE", color: mood?.fg ?? "#3E3A4F" }
                     : s.state === "current"
                       ? { border: "2px dashed #3E3A4F", color: "#3E3A4F" }
@@ -296,9 +336,29 @@ function Seasons({ seasons, entries, current }: { seasons: Season[]; entries: Ti
                   {s.state === "done" && e?.watched_at ? ` · ${shortDate(e.watched_at)}` : ""}
                   {s.state === "current" ? " · izliyorum" : ""}
                 </span>
+                {isNew && (
+                  <span
+                    aria-hidden
+                    className="absolute -top-2.5 right-2 rounded-full bg-[#D19A2A] px-2 py-0.5 text-[11px] font-bold text-[#FFFDF8]"
+                  >
+                    yeni
+                  </span>
+                )}
               </li>
             );
           })}
+          {upcoming && (
+            <li
+              aria-label={`${upcoming.number}. sezon · yakında${upcoming.airDate ? `, ${shortDate(upcoming.airDate)}` : ""}`}
+              className="flex h-20 flex-col justify-between rounded-xl px-3 py-2"
+              style={{ border: "1.5px dashed #D9CFBE", color: "#8C8696" }}
+            >
+              <span className="font-serif text-lg leading-none">{upcoming.number}. sezon</span>
+              <span className="text-[11px] font-semibold">
+                yakında{upcoming.airDate ? ` · ${shortDate(upcoming.airDate)}` : ""}
+              </span>
+            </li>
+          )}
         </ul>
       )}
     </section>

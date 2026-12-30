@@ -19,6 +19,8 @@ export async function saveTitle(supabase: SupabaseClient, details: TitleDetails)
         genres: details.genres,
         runtime: details.runtime,
         year: details.year,
+        original_language: details.originalLanguage,
+        countries: details.countries,
       },
       { onConflict: "tmdb_id,type" },
     )

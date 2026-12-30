@@ -3,6 +3,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { MoodKey } from "@/lib/moods";
 import { getCredits, getTitleDetails, type Credits, type TitleDetails, type TitleType } from "@/lib/tmdb";
+import { SITE_TIMEZONE } from "@/lib/config";
+import { todayIn } from "@/lib/dates";
+import { newSeasonOf, type NewSeason } from "@/lib/series-status";
 import { JOURNAL_TAG } from "./journal";
 import { logError } from "@/lib/log";
 
@@ -43,7 +46,11 @@ export type TitlePageData = {
     started_at: string | null;
     finished_at: string | null;
     current_season: number | null;
+    current_season_started_at: string | null;
+    dismissed_season: number | null;
   } | null;
+  /** A season that came out since I last watched the series (series only) */
+  newSeason: NewSeason | null;
 };
 
 /** One title and my whole history with it, read as a visitor and cached */
@@ -69,7 +76,11 @@ export async function getTitlePage(id: number): Promise<TitlePageData | null> {
       .order("watched_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false }),
     title.type === "tv"
-      ? supabase.from("shows").select("status, rating, started_at, finished_at, current_season").eq("title_id", id).maybeSingle()
+      ? supabase
+          .from("shows")
+          .select("status, rating, started_at, finished_at, current_season, current_season_started_at, dismissed_season")
+          .eq("title_id", id)
+          .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
   if (entriesResult.error) throw entriesResult.error;
@@ -81,6 +92,30 @@ export async function getTitlePage(id: number): Promise<TitlePageData | null> {
     [details, credits] = await Promise.all([getTitleDetails(type, title.tmdb_id), getCredits(type, title.tmdb_id)]);
   } catch (err) {
     logError("title-page", err);
+  }
+
+  const entries = (entriesResult.data ?? []) as TitleEntry[];
+  const show = (showResult.data ?? null) as TitlePageData["show"];
+  let newSeason: NewSeason | null = null;
+  if (show && details) {
+    const seasonEntries = entries.filter((e) => e.kind === "season" && e.season);
+    const lastActivity =
+      [
+        ...seasonEntries.map((e) => e.watched_at ?? e.created_at.slice(0, 10)),
+        show.current_season_started_at,
+        show.started_at,
+      ]
+        .filter((d): d is string => Boolean(d))
+        .sort()
+        .at(-1) ?? null;
+    newSeason = newSeasonOf({
+      seasons: details.seasons,
+      finished: seasonEntries.map((e) => e.season as number),
+      current: show.status === "completed" ? null : show.current_season,
+      dismissed: show.dismissed_season,
+      lastActivity,
+      today: todayIn(SITE_TIMEZONE),
+    });
   }
 
   return {
@@ -95,7 +130,8 @@ export async function getTitlePage(id: number): Promise<TitlePageData | null> {
     runtime: title.runtime,
     details,
     credits,
-    entries: (entriesResult.data ?? []) as TitleEntry[],
-    show: showResult.data ?? null,
+    entries,
+    show,
+    newSeason,
   };
 }

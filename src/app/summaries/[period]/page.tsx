@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { MonthCalendar } from "@/components/month-calendar";
 import { PageShell } from "@/components/page-shell";
+import { PlacesSection } from "@/components/places-section";
 import { PosterCard } from "@/components/poster-card";
 import { Stars } from "@/components/stars";
 import { SummaryTotals } from "@/components/summary-totals";
@@ -275,6 +276,8 @@ function MonthView({ m, year, thisMonth }: { m: MonthSummary; year: YearSummary;
         <h2 className="mb-2 text-sm font-bold text-ink-soft">Ayın takvimi</h2>
         <MonthCalendar days={m.days} offset={m.offset} initialDay={m.initialDay} />
       </div>
+
+      <PlacesSection places={m.places} period="ay" />
     </section>
   );
 }
@@ -387,6 +390,8 @@ function YearView({ y }: { y: YearSummary }) {
           </dl>
         </div>
       </div>
+
+      <PlacesSection places={y.places} period="yıl" />
 
       {y.tickets.length > 0 && (
         <div>

@@ -2,7 +2,7 @@
 
 import { MOODS, type MoodKey } from "@/lib/moods";
 
-/** The seven mood buttons; tap again to clear. Sends the key as `name`. */
+/** The mood buttons; tap again to clear. Sends the key as `name`. */
 export function MoodPicker({
   name,
   value,

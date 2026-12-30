@@ -36,9 +36,17 @@ single episode wouldn't last either, so series are tracked a season at a time.
   dropped), the season in progress, the seasons finished and an overall rating; tap a season to
   cycle it through "watching" and "finished", or mark the whole series watched at once. Seasons
   finished together show up as one line ("1.–8. sezon")
+- **"Bu yıl nerelere gittim?":** the summaries show the languages and countries of what I watched,
+  on a globe drawn in the notebook's colors: it turns slowly, can be dragged and zoomed, and tapping
+  a count (or a country in the list) flies there and lists the titles from it
+- **New seasons:** title pages show whether a series is still airing and when the next season
+  comes; a season that came out since I last watched a series (even one I dropped) is tagged
+  "yeni", listed first under "Şu sıralar" on the home page, and announced on the admin page,
+  where "Sonra" puts it off until the season after
 - **Title page header:** a still from the film or series across the top, fading into the paper and
-  drifting slower than the page as you scroll; the English title logo painted in ink where TMDB has
-  one; links to the trailer on YouTube (a ▶ on the poster) and to IMDb, all found through TMDB
+  drifting slower than the page as you scroll; the English title logo in its own colors (with a
+  thin outline, so light logos still read on light stills) where TMDB has one; links to the trailer
+  on YouTube (a ▶ on the poster) and to IMDb, all found through TMDB
 - **Names:** foreign films and series go by their English names, Turkish productions by their
   Turkish ones (TMDB's Turkish names are often loose translations); searching in Turkish still
   works, so "esaretin bedeli" finds The Shawshank Redemption; posters come in each title's own
@@ -48,13 +56,13 @@ single episode wouldn't last either, so series are tracked a season at a time.
 - **Summaries:** a page for every month (films and series side by side, a mood calendar you can
   tap, the mood mix, what was finished, a note) and a yearly wrap-up with month-by-month moods,
   top ratings, finished series and cinema tickets
-- **Moods page:** seven mood cards; pick one to see everything that left that feeling, the notes
+- **Moods page:** twelve mood cards; pick one to see everything that left that feeling, the notes
   written with it, and the month and genre it showed up in most
 - **Watchlist and my own lists:** films and series I want to watch, added from TMDB search, with
   a note on why and a star to pin priorities. Besides the general list I can make my own lists,
   each with a mood color, a short description and its own public/private setting; a title can sit
   on several lists, and logging it takes it off all of them
-- **About page:** the story of the *seyir defteri*, the seven moods, how it's built and a live
+- **About page:** the story of the *seyir defteri*, the twelve moods, how it's built and a live
   counter of what's in the log
 - **Anonymous suggestions:** visitors can suggest something to watch or a change to the site,
   up to 750 characters, guarded against spam by a hidden honeypot field, a minimum fill time and a
@@ -77,6 +85,7 @@ single episode wouldn't last either, so series are tracked a season at a time.
 | Styling | Tailwind CSS v4 with custom design tokens |
 | Database & auth | Supabase (PostgreSQL, Row Level Security, Auth) |
 | Film data | TMDB API |
+| Globe | d3-geo (orthographic projection) + world-atlas, drawn as SVG |
 | Hosting | Vercel (planned) |
 
 ## Architecture notes
@@ -159,8 +168,6 @@ Open http://localhost:3000. Sign in at `/login`.
   from the query. A test stores `x'); drop table suggestions; --` and checks it comes back as text.
 - **Row Level Security** on every table, plus explicit grants: visitors can read the journal and
   send a suggestion, nothing more. The secret Supabase key is never used by the app.
-- **Logo proxy:** title logos are served through `/api/tmdb/logo/<file>` (CSS masks can't load
-  TMDB's images cross-origin); it only accepts TMDB file names, so it can't fetch anything else.
 
 ## Testing
 

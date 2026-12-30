@@ -20,7 +20,7 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Home page: the last seven days and the mood heatmap (tap a day to see what was watched)
 - [x] Title page: details, my seasons colored by mood, my notes
 - [x] Archive: poster grid with filters (type, mood, year watched) and sorting, kept in the URL
-- [x] Moods page: seven mood cards; tap one to see what left that feeling (posters, notes, stats) on the same page
+- [x] Moods page: mood cards (twelve since the polish pass); tap one to see what left that feeling (posters, notes, stats) on the same page
 - [x] Watchlist: films and series I want to watch, added from TMDB search; mark one as watched to log it
 - [x] Hamburger menu on phones
 - [x] Season-based series tracking: status, season in progress, finished seasons; watch time from TMDB
@@ -38,10 +38,11 @@ Where watch-log is and where it is going. Checked items are done.
 - [x] Suggestion form: 750-character limit with a counter, word filter, no links; XSS and SQL injection tests
 - [x] Home viewings as torn notebook-page cards (cinema visits stay tickets)
 - [x] My own lists ("tekrar izlenecekler"), each with its own color, description and public/private setting
-- [ ] Country and language mix in the summaries, from TMDB
-- [ ] Series status from TMDB (ongoing / ended) and a "new season is out" notice
+- [x] Country and language mix in the summaries: "Bu yıl nerelere gittim?" with a globe to turn, zoom and tap
+- [x] Series status from TMDB (ongoing / ended) and a "new season is out" notice
 - [x] Backdrop still across the top of the title page, fading into the paper (with parallax)
-- [x] English names for foreign titles (Turkish for Turkish productions), title logos in ink, posters in the original language
+- [x] English names for foreign titles (Turkish for Turkish productions), title logos in their own colors, posters in the original language
+- [x] Five more moods: hayal kırıklığı, sıkıntı, özlem, umut, nostalji (twelve in all)
 
 ## Tests
 - [x] Unit tests (Vitest) for dates, form validation, season tracking, heatmap and archive logic

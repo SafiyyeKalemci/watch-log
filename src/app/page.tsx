@@ -11,6 +11,7 @@ import { Stars } from "@/components/stars";
 import { Ticket } from "@/components/ticket";
 import { getJournal, type Journal, type JournalItem } from "@/lib/data/journal";
 import { longDate } from "@/lib/dates";
+import { shortDate } from "@/lib/format";
 import { hasMore } from "@/lib/journal-build";
 import { getMood } from "@/lib/moods";
 import { seasonsLabel } from "@/lib/seasons";
@@ -203,11 +204,19 @@ function Watching({ shows }: { shows: Journal["watching"] }) {
               <Poster path={s.posterPath} title={s.title} width={48} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{s.title}</span>
-                <span className="block text-xs text-ink-soft">
-                  {s.currentSeason ? `${s.currentSeason}. sezonda · ` : ""}
-                  {s.finishedSeasons.length}
-                  {s.seasons ? ` / ${s.seasons.length}` : ""} sezon bitti
-                </span>
+                {s.newSeason ? (
+                  // A season came out since I last watched it
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                    <span className="rounded-full bg-[#D19A2A] px-2 py-0.5 font-bold text-[#FFFDF8]">yeni sezon</span>
+                    {s.newSeason.number}. sezon çıktı · {shortDate(s.newSeason.airDate)}
+                  </span>
+                ) : (
+                  <span className="block text-xs text-ink-soft">
+                    {s.currentSeason ? `${s.currentSeason}. sezonda · ` : ""}
+                    {s.finishedSeasons.length}
+                    {s.seasons ? ` / ${s.seasons.length}` : ""} sezon bitti
+                  </span>
+                )}
                 {s.seasons?.length ? (
                   <span aria-hidden className="mt-1.5 block h-2 overflow-hidden rounded-full bg-line">
                     <span

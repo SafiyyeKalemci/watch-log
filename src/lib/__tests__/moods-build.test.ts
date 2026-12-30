@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMoods, defaultMood, type MoodRow } from "../moods-build";
-import type { MoodKey } from "../moods";
+import { MOODS, type MoodKey } from "../moods";
 
 const series = { id: 2, type: "tv" as const, title: "Reply 1988", year: 2015, poster_path: null, genres: ["Dram", "Komedi"] };
 const film = { id: 1, type: "movie" as const, title: "Her Şey Ortada", year: 2026, poster_path: null, genres: ["Belgesel"] };
@@ -35,8 +35,8 @@ const moods = buildMoods(rows);
 const of = (key: MoodKey) => moods.find((m) => m.key === key)!;
 
 describe("buildMoods", () => {
-  it("returns all seven moods, empty ones included", () => {
-    expect(moods).toHaveLength(7);
+  it("returns every mood, empty ones included", () => {
+    expect(moods).toHaveLength(MOODS.length);
     expect(of("calm")).toMatchObject({ titleCount: 0, entryCount: 0, titles: [], notes: [] });
   });
 

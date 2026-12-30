@@ -11,6 +11,7 @@ import { getShows, type ShowSummary } from "@/lib/data/shows";
 import { shortDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log";
+import { dismissNewSeason } from "./actions";
 
 export const metadata: Metadata = { title: "Yönetim · watch-log" };
 
@@ -31,6 +32,10 @@ export default function AdminPage() {
   return (
     <>
       <Suspense fallback={null}>
+        <NewSeasons />
+      </Suspense>
+
+      <Suspense fallback={null}>
         <ContinueWatching />
       </Suspense>
 
@@ -45,6 +50,66 @@ export default function AdminPage() {
         </Suspense>
       </section>
     </>
+  );
+}
+
+/** "Yeni sezon çıktı": series with a season out since I last watched them, whatever their status */
+async function NewSeasons() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect("/login");
+
+  let shows;
+  try {
+    shows = (await getShows(supabase)).filter((s) => s.newSeason);
+  } catch (error) {
+    logError("admin", error);
+    return null;
+  }
+  if (shows.length === 0) return null;
+
+  return (
+    <ul className="flex flex-col gap-3">
+      {shows.map((s) => {
+        const n = s.newSeason!;
+        const episodes = s.seasons?.find((x) => x.number === n.number)?.episodeCount ?? n.episodeCount;
+        return (
+          <li
+            key={s.titleId}
+            className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 border-[#D19A2A] bg-[#FFF6E2] p-4"
+          >
+            <Poster path={s.posterPath} title={s.title} width={44} />
+            <div className="min-w-0 flex-[1_1_200px]">
+              <p className="font-serif text-xl text-[#6E4C12]">Yeni sezon çıktı</p>
+              <p className="text-sm">
+                <Link href={`/titles/${s.titleId}`} className="font-bold hover:underline">
+                  {s.title}
+                </Link>{" "}
+                · {n.number}. sezon{episodes ? `, ${episodes} bölüm` : ""} · {shortDate(n.airDate)}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href={`/admin/new?type=tv&id=${s.tmdbId}`}
+                className="flex h-10 items-center rounded-full bg-ink px-4 text-sm font-bold text-paper hover:opacity-90"
+              >
+                İzlemeye başla
+              </Link>
+              <form action={dismissNewSeason}>
+                <input type="hidden" name="title_id" value={s.titleId} />
+                <input type="hidden" name="season" value={n.number} />
+                <button
+                  type="submit"
+                  className="h-10 rounded-full border border-line bg-card px-4 text-sm font-bold hover:border-ink-soft"
+                >
+                  Sonra
+                </button>
+              </form>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

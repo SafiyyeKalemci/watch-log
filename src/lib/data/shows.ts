@@ -1,5 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { SITE_TIMEZONE } from "@/lib/config";
+import { todayIn } from "@/lib/dates";
+import { newSeasonOf, type NewSeason } from "@/lib/series-status";
 import { getTitleDetails, type Season } from "@/lib/tmdb";
 import { logError } from "@/lib/log";
 
@@ -22,6 +25,8 @@ export type ShowSummary = {
   seasons: Season[] | null;
   /** When the series last moved (for sorting) */
   lastActivity: string | null;
+  /** A season that came out since I last watched, unless I waved it away */
+  newSeason: NewSeason | null;
 };
 
 type ShowRow = {
@@ -31,6 +36,7 @@ type ShowRow = {
   current_season: number | null;
   current_season_started_at: string | null;
   started_at: string | null;
+  dismissed_season: number | null;
   titles: { tmdb_id: number; title: string; poster_path: string | null };
 };
 
@@ -44,7 +50,7 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
   let query = supabase
     .from("shows")
     .select(
-      "title_id, status, rating, current_season, current_season_started_at, started_at, titles(tmdb_id, title, poster_path)",
+      "title_id, status, rating, current_season, current_season_started_at, started_at, dismissed_season, titles(tmdb_id, title, poster_path)",
     );
   if (status) query = query.eq("status", status);
 
@@ -69,6 +75,7 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
     if ((latest.get(e.title_id) ?? "") < when) latest.set(e.title_id, when);
   }
 
+  const today = todayIn(SITE_TIMEZONE);
   const summaries = await Promise.all(
     shows.map(async (s): Promise<ShowSummary> => {
       let seasons: Season[] | null = null;
@@ -81,6 +88,7 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
         .filter((d): d is string => Boolean(d))
         .sort()
         .at(-1);
+      const finishedSeasons = [...(finished.get(s.title_id) ?? [])].sort((a, b) => a - b);
       return {
         titleId: s.title_id,
         tmdbId: s.titles.tmdb_id,
@@ -90,9 +98,19 @@ export async function getShows(supabase: Supabase, status?: string): Promise<Sho
         rating: s.rating,
         currentSeason: s.current_season,
         currentSeasonStartedAt: s.current_season_started_at,
-        finishedSeasons: [...(finished.get(s.title_id) ?? [])].sort((a, b) => a - b),
+        finishedSeasons,
         seasons,
         lastActivity: activity ?? null,
+        newSeason: seasons
+          ? newSeasonOf({
+              seasons,
+              finished: finishedSeasons,
+              current: s.current_season,
+              dismissed: s.dismissed_season,
+              lastActivity: activity ?? null,
+              today,
+            })
+          : null,
       };
     }),
   );

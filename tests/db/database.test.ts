@@ -375,6 +375,7 @@ describe.skipIf(!url)("database security", () => {
         ).rows[0].id;
         await db.query("insert into shows (title_id, current_season) values ($1, 1)", [show]);
         await db.query("update shows set rating = 9 where title_id = $1", [show]); // not logged
+        await db.query("update shows set dismissed_season = 3 where title_id = $1", [show]); // "Sonra": not logged
         await db.query("insert into watch_entries (title_id, kind, season, mood) values ($1, 'season', 1, 'melancholy')", [
           show,
         ]);
